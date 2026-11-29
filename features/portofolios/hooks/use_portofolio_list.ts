@@ -72,6 +72,9 @@ export function filterPortofolio(biens: PortofolioBien[], query: string, filters
   });
 }
 
+/** Property number from the "N°2041" reference; NaN-safe (no number sorts last). */
+const referenceNumber = (bien: PortofolioBien) => Number(bien.reference.replace(/\D/g, "")) || 0;
+
 export function sortPortofolio(biens: PortofolioBien[], sort: PortofolioSort) {
   switch (sort) {
     case "loyer_desc":
@@ -81,7 +84,8 @@ export function sortPortofolio(biens: PortofolioBien[], sort: PortofolioSort) {
     case "titre":
       return biens.toSorted((a, b) => a.title.localeCompare(b.title, "fr"));
     case "pertinence":
-      return biens;
+      // Default order: highest property number (newest offer) first.
+      return biens.toSorted((a, b) => referenceNumber(b) - referenceNumber(a));
   }
 }
 

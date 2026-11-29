@@ -24,7 +24,7 @@ export type RentAgreementsFiltersProps = {
   onToggle: () => void;
 };
 
-/** Search, three dropdowns, the extra filters panel and the status tabs. */
+/** Search, four dropdowns, the extra filters panel and the status tabs. */
 export function RentAgreementsFilters({ list, open, onToggle }: RentAgreementsFiltersProps) {
   const { filters, setFilters } = list;
   return (
@@ -40,7 +40,7 @@ export function RentAgreementsFilters({ list, open, onToggle }: RentAgreementsFi
             type="search"
             value={list.query}
             onChange={(event) => list.setQuery(event.target.value)}
-            placeholder="Rechercher par n° de contrat, locataire, propriété…"
+            placeholder="Rechercher par n° de contrat, locataire, propriétaire, propriété…"
             className={cn(rentControl, focusRing, "w-full pr-4 pl-12 placeholder:text-zinc-400")}
           />
         </form>
@@ -58,6 +58,13 @@ export function RentAgreementsFilters({ list, open, onToggle }: RentAgreementsFi
             value={filters.management}
             options={[{ value: "tous", label: "Contrat de gestion" }, ...list.managementRefs]}
             onChange={(management) => setFilters({ ...filters, management })}
+          />
+          <Select
+            id="rent-filter-owner"
+            label="Propriétaire"
+            value={filters.owner}
+            options={[{ value: "tous", label: "Propriétaire" }, ...list.owners]}
+            onChange={(owner) => setFilters({ ...filters, owner })}
           />
           <Select
             id="rent-filter-tenant"

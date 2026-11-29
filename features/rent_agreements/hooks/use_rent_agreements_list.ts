@@ -4,7 +4,13 @@ import { useState } from "react";
 import type { RentAgreement, RentAgreementFilters, RentAgreementOption, RentAgreementTab } from "../types";
 import { agreementStatus } from "./rent_agreements_status";
 
-export const DEFAULT_RENT_AGREEMENT_FILTERS: RentAgreementFilters = { type: "tous", management: "tous", tenant: "tous", deposit: "tous" };
+export const DEFAULT_RENT_AGREEMENT_FILTERS: RentAgreementFilters = {
+  type: "tous",
+  management: "tous",
+  owner: "tous",
+  tenant: "tous",
+  deposit: "tous",
+};
 
 const TABS: { value: RentAgreementTab; label: string }[] = [
   { value: "tous", label: "Tous" },
@@ -22,6 +28,7 @@ function normalize(text: string) {
 function matchesFilters(agreement: RentAgreement, filters: RentAgreementFilters) {
   if (filters.type !== "tous" && agreement.type !== filters.type) return false;
   if (filters.management !== "tous" && agreement.management.reference !== filters.management) return false;
+  if (filters.owner !== "tous" && agreement.management.owner !== filters.owner) return false;
   if (filters.tenant !== "tous" && agreement.tenant !== filters.tenant) return false;
   if (filters.deposit !== "tous" && agreement.deposit.mode !== filters.deposit) return false;
   return true;
@@ -39,7 +46,7 @@ export function useRentAgreementsList(agreements: RentAgreement[], asOf: string)
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   // Tab counts follow the search and filters, so each tab says what clicking it shows.
   const base = agreements.filter((agreement) => {
-    const text = normalize(`${agreement.reference} ${agreement.tenant} ${agreement.property} ${agreement.management.reference} ${agreement.management.label}`);
+    const text = normalize(`${agreement.reference} ${agreement.tenant} ${agreement.property} ${agreement.management.reference} ${agreement.management.label} ${agreement.management.owner}`);
     return terms.every((term) => text.includes(term)) && matchesFilters(agreement, filters);
   });
   const results = base.filter((agreement) => tab === "tous" || agreementStatus(agreement, asOf) === tab);
@@ -63,6 +70,7 @@ export function useRentAgreementsList(agreements: RentAgreement[], asOf: string)
     managementRefs: [...new Map(agreements.map((agreement) => [agreement.management.reference, agreement.management.label])).entries()]
       .sort(([, a], [, b]) => a.localeCompare(b, "fr"))
       .map(([value, label]) => ({ value, label })),
+    owners: uniqueSorted(agreements.map((agreement) => agreement.management.owner).filter((owner) => owner !== "—")),
     tenants: uniqueSorted(agreements.map((agreement) => agreement.tenant)),
     results,
   };
