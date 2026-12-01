@@ -7,7 +7,7 @@ import { useRentCollectionsDetail } from "../hooks/use_rent_collections_detail";
 import { useRentCollectionsKpis } from "../hooks/use_rent_collections_kpis";
 import { DEFAULT_RENT_COLLECTION_FILTERS, useRentCollectionsList } from "../hooks/use_rent_collections_list";
 import { useRentCollectionsInScope } from "../hooks/use_rent_collections_scope";
-import type { RentCollection } from "../types";
+import type { RentCollection, RentCollectionsData } from "../types";
 import { RentCollectionsDetail } from "./rent_collections_detail";
 import { RentCollectionsFilters, RentCollectionsQuickFilters } from "./rent_collections_filters";
 import { RentCollectionsKpi } from "./rent_collections_kpi";
@@ -18,7 +18,21 @@ const DETAIL_ID = "rent-collection-detail";
 
 /** Rent collections page: KPIs, search & filters, the payments table and the selected payment's breakdown. */
 export function RentCollections() {
-  const { data } = useRentCollectionsData();
+  const { data, isLoading, error } = useRentCollectionsData();
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Encaissements</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {isLoading ? "Chargement des encaissements…" : `Encaissements indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <RentCollectionsLoaded data={data} />;
+}
+
+function RentCollectionsLoaded({ data }: { data: RentCollectionsData }) {
   const { collections, previousMonthRent } = useRentCollectionsInScope(data);
   const kpis = useRentCollectionsKpis(collections, previousMonthRent, data.escrowActive);
   const list = useRentCollectionsList(collections);

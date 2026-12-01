@@ -10,6 +10,11 @@ export const AVATARS_URL =
 export const PROPERTY_VISUALS_URL =
   process.env.NEXT_PUBLIC_PROPERTY_VISUALS_URL ?? "https://immoaskprodapi.omnisoft.africa/storage/uploads/visuels/proprietes";
 
+/** Folder holding rent payment receipts ("reçus d'encaissement"). */
+export const RECEIPTS_URL =
+  process.env.NEXT_PUBLIC_RECEIPTS_URL ??
+  "https://immoaskprodapi.omnisoft.africa/storage/uploads/visuels/proprietes/recus_encaissements";
+
 /** Joins a stored file name to its folder; absolute and data URLs are returned unchanged. */
 function storageUrl(folder: string, file: string | null | undefined): string | undefined {
   if (!file) return undefined;
@@ -28,4 +33,12 @@ export function propertyPhotoUrl(file: string | null | undefined): string | unde
 /** Full URL of a user picture. The backend stores a file name; absolute URLs are returned unchanged. */
 export function avatarUrl(avatar: string | null | undefined): string | undefined {
   return storageUrl(AVATARS_URL, avatar);
+}
+
+/**
+ * Shareable URL of a rent payment receipt (`Encaissement.recu`), e.g.
+ * "recu_250.pdf" → ".../storage/uploads/visuels/proprietes/recus_encaissements/recu_250.pdf".
+ */
+export function encaissementReceiptUrl(file: string | null | undefined): string | undefined {
+  return storageUrl(RECEIPTS_URL, file);
 }

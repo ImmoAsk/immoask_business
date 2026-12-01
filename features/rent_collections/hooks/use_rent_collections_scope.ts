@@ -13,8 +13,9 @@ export function useRentCollectionsInScope(data: RentCollectionsData) {
     (collection) => scope.matchesContract(collection.management.reference) && scope.inPeriod(collection.date),
   );
   const previous = data.previousMonthRents.filter((entry) => scope.matchesContract(entry.management));
-  // The trend compares the month in progress with the one before; another month has nothing to compare.
-  const showsCurrentMonth = !scope.period || scope.period.value === data.asOf.slice(0, 7);
+  // The trend compares the month in progress with the one before; another month, or every month at once,
+  // has nothing to compare.
+  const showsCurrentMonth = scope.period?.value === data.asOf.slice(0, 7);
   return {
     collections,
     previousMonthRent: showsCurrentMonth && previous.length > 0 ? previous.reduce((sum, entry) => sum + entry.amount, 0) : null,

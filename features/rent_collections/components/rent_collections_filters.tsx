@@ -17,6 +17,7 @@ const channelOptions: RentCollectionOption<RentCollectionFilters["channel"]>[] =
   { value: "mobile_money", label: "Mobile Money" },
   { value: "virement", label: "Virement" },
   { value: "especes", label: "Espèces" },
+  { value: "autre", label: "Non précisé" },
 ];
 
 export type RentCollectionsFiltersProps = {

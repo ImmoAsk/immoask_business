@@ -8,6 +8,7 @@ export {
   linesTotal,
   natureLabel,
 } from "./rent_collections_money";
+export { toRentCollection, toRentCollectionsData } from "./rent_collections_mapper";
 export { useRentCollectionsData } from "./use_rent_collections_data";
 export type { UseRentCollectionsDataResult } from "./use_rent_collections_data";
 export { useRentCollectionsDetail } from "./use_rent_collections_detail";

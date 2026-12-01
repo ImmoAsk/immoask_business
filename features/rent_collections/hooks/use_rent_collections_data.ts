@@ -1,17 +1,23 @@
 "use client";
 
-import { mockRentCollections } from "@/mocks/rent_collections";
+import { todayIso } from "@/features/workspace/hooks/workspace_periods";
+import { useUserResource } from "@/features/workspace/hooks/use_user_resource";
+import { getEncaissementsForUser } from "@/lib/api/rent_collections/rent_collections.services";
+import type { ScopedUser } from "@/lib/api/shared/roles";
 import type { RentCollectionsData } from "../types";
+import { toRentCollectionsData } from "./rent_collections_mapper";
 
 export type UseRentCollectionsDataResult = {
-  data: RentCollectionsData;
+  data: RentCollectionsData | null;
   isLoading: boolean;
+  error: string | null;
 };
 
-/**
- * Payments received this month.
- * Serves mock data for now; swap the body for lib/api/encaissements once the API exists.
- */
+async function loadRentCollections(user: ScopedUser): Promise<RentCollectionsData> {
+  return toRentCollectionsData(await getEncaissementsForUser(user), todayIso());
+}
+
+/** Payments of the signed-in user (super admin: all; any other role: theirs, by user_id), due and received. */
 export function useRentCollectionsData(): UseRentCollectionsDataResult {
-  return { data: mockRentCollections, isLoading: false };
+  return useUserResource(loadRentCollections);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { focusRing } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
@@ -93,7 +94,15 @@ export function RentCollectionsDetail({ collection, className }: RentCollections
       </dl>
 
       <div className="flex flex-col gap-3">
-        {received ? (
+        {received && collection.receiptUrl ? (
+          <>
+            <a href={collection.receiptUrl} target="_blank" rel="noreferrer" className={primaryButton}>
+              <Icon name="download" className="size-4.5" />
+              Télécharger le reçu
+            </a>
+            <ShareReceiptButton key={collection.id} collection={collection} url={collection.receiptUrl} />
+          </>
+        ) : received ? (
           <button type="button" onClick={() => printPdf(quittanceTable(collection))} className={primaryButton}>
             <Icon name="download" className="size-4.5" />
             Télécharger la quittance
@@ -114,6 +123,33 @@ export function RentCollectionsDetail({ collection, className }: RentCollections
         </Link>
       </div>
     </aside>
+  );
+}
+
+/** Shares the stored receipt's link (system share sheet on mobile, clipboard otherwise). */
+function ShareReceiptButton({ collection, url }: { collection: RentCollection; url: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+
+  const share = async () => {
+    const title = `Reçu ${collection.reference} — ${collection.tenant.name}`;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setState("copied");
+    } catch (error) {
+      // Closing the share sheet is not a failure.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setState("failed");
+    }
+  };
+
+  return (
+    <button type="button" onClick={share} className={secondaryButton} aria-live="polite">
+      {state === "copied" ? "Lien du reçu copié" : state === "failed" ? "Partage impossible" : "Partager le reçu"}
+    </button>
   );
 }
 

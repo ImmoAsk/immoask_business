@@ -154,6 +154,7 @@ export function rentCollectionsExportTable(collections: RentCollection[]): Expor
       "Commission (FCFA)",
       "Canal",
       "Statut",
+      "Reçu",
     ],
     rows: collections.map((collection) => [
       collection.reference,
@@ -170,6 +171,7 @@ export function rentCollectionsExportTable(collections: RentCollection[]): Expor
       collection.lines.reduce((sum, line) => sum + lineCommission(line), 0),
       channelText(collection),
       statusLabel(collection),
+      collection.receiptUrl ?? "",
     ]),
   };
 }

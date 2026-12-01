@@ -44,6 +44,7 @@ export const channelIcons: Record<RentCollectionChannel, IconName> = {
   mobile_money: "phone",
   virement: "bank",
   especes: "cash",
+  autre: "wallet",
 };
 
 // Avatar shades follow the tenant (stable across filters and pages), not the row position.

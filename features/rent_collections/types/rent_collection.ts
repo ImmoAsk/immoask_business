@@ -17,7 +17,8 @@ export type RentCollectionLine = {
   commissionPercent?: number;
 };
 
-export type RentCollectionChannel = "mobile_money" | "virement" | "especes";
+/** "autre": channel not recorded (the backend has no channel field). */
+export type RentCollectionChannel = "mobile_money" | "virement" | "especes" | "autre";
 
 /**
  * "encaisse": money received; "recu_genere": received and the receipt (quittance) is issued;
@@ -51,6 +52,8 @@ export type RentCollection = {
   /** Operator transaction id, e.g. "TM-89421". */
   transactionRef?: string;
   status: RentCollectionStatus;
+  /** Shareable link to the receipt file stored by the backend, when one was issued. */
+  receiptUrl?: string;
   /** Days past the due date when late. */
   daysLate?: number;
 };
