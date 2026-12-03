@@ -11,6 +11,8 @@ export type Reservation = {
   owner: string;
   /** Agency staff member managing the property. */
   manager: string;
+  /** Management contract of the property; empty reference without one. */
+  management: { reference: string };
   tenant: { name: string; /** International format without spaces. */ phone: string };
   /** ISO "YYYY-MM-DD". */
   arrival: string;

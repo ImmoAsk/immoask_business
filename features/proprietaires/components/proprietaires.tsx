@@ -9,7 +9,7 @@ import { useProprietairesKpis } from "../hooks/use_proprietaires_kpis";
 import { DEFAULT_PROPRIETAIRE_FILTERS, useProprietairesList } from "../hooks/use_proprietaires_list";
 import { useProprietairesInScope } from "../hooks/use_proprietaires_scope";
 import { useProprietairesSelection } from "../hooks/use_proprietaires_selection";
-import type { ProprietaireQuickFilter, ProprietaireView } from "../types";
+import type { ProprietaireQuickFilter, ProprietairesData, ProprietaireView } from "../types";
 import { ProprietairesCard } from "./proprietaires_card";
 import { ProprietairesFilters, ProprietairesQuickFilters, ProprietairesViewSwitch } from "./proprietaires_filters";
 import { ProprietairesKpi } from "./proprietaires_kpi";
@@ -21,7 +21,21 @@ import { ProprietairesTable } from "./proprietaires_table";
 
 /** Owners page: KPIs, search & filters, then a table or a list beside a map of their properties. */
 export function Proprietaires() {
-  const { data } = useProprietairesData();
+  const { data, isLoading, error } = useProprietairesData();
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Propriétaires</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {isLoading ? "Chargement des propriétaires…" : `Propriétaires indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <ProprietairesLoaded data={data} />;
+}
+
+function ProprietairesLoaded({ data }: { data: ProprietairesData }) {
   const { proprietaires, ownersHistory } = useProprietairesInScope(data);
   const kpis = useProprietairesKpis(proprietaires, data.asOf, ownersHistory);
   const list = useProprietairesList(proprietaires, data.asOf);
@@ -104,9 +118,10 @@ export function Proprietaires() {
                     proprietaire={proprietaire}
                     mandateEndingSoon={isMandateEndingSoon(proprietaire.mandate.endDate, data.asOf)}
                     selected={proprietaire.id === selectedOwnerId}
-                    onSelect={(item) =>
-                      setSelectedBienId(item.id === selectedOwnerId ? null : proprietaireMarkerId(item.biens[0]))
-                    }
+                    onSelect={(item) => {
+                      const located = item.biens.find((bien) => bien.coordinates);
+                      setSelectedBienId(item.id === selectedOwnerId || !located ? null : proprietaireMarkerId(located));
+                    }}
                     onHover={(item) => setHoveredOwnerId(item?.id ?? null)}
                   />
                 </li>

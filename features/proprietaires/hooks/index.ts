@@ -1,5 +1,6 @@
 export { isMandateEndingSoon, MANDATE_END_WINDOW_DAYS } from "./proprietaires_dates";
 export { lotCount, netPayout } from "./proprietaires_money";
+export { toProprietairesData } from "./proprietaires_mapper";
 export { useProprietairesData } from "./use_proprietaires_data";
 export type { UseProprietairesDataResult } from "./use_proprietaires_data";
 export { computeProprietairesKpis, useProprietairesKpis } from "./use_proprietaires_kpis";

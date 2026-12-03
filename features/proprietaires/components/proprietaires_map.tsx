@@ -51,14 +51,19 @@ export function ProprietairesMap({
   className,
 }: ProprietairesMapProps) {
   const markers: MapMarker[] = proprietaires.flatMap((proprietaire) =>
-    proprietaire.biens.map((bien) => ({
-      id: proprietaireMarkerId(bien),
-      coordinates: bien.coordinates,
-      label: `${bien.title} — ${proprietaire.name} — reversement ${reversementStatuses[proprietaire.reversement.status].label.toLowerCase()}${proprietaire.status === "suspendu" ? " — mandat suspendu" : ""}`,
-      place: bien.city,
-      tone: proprietaire.status === "suspendu" ? "outline" : tones[proprietaire.reversement.status],
-      icon: propertyKinds[bien.kind].icon,
-    })),
+    proprietaire.biens.flatMap((bien): MapMarker[] => {
+      if (!bien.coordinates) return [];
+      return [
+        {
+          id: proprietaireMarkerId(bien),
+          coordinates: bien.coordinates,
+          label: `${bien.title} — ${proprietaire.name} — reversement ${reversementStatuses[proprietaire.reversement.status].label.toLowerCase()}${proprietaire.status === "suspendu" ? " — mandat suspendu" : ""}`,
+          place: bien.city,
+          tone: proprietaire.status === "suspendu" ? "outline" : tones[proprietaire.reversement.status],
+          icon: propertyKinds[bien.kind].icon,
+        },
+      ];
+    }),
   );
   const highlightedIds =
     proprietaires.find((proprietaire) => proprietaire.id === highlightedOwnerId)?.biens.map(proprietaireMarkerId) ?? [];

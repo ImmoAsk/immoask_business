@@ -1,8 +1,8 @@
 import type { MapCoordinates } from "@/components/map";
 import type { PropertyKind } from "@/components/ui/property_thumbnail";
 
-/** Where the owner lives; "diaspora" owners are abroad and paid by international transfer. */
-export type ProprietaireProfile = "resident" | "diaspora" | "entreprise";
+/** Where the owner lives; "diaspora" owners are abroad and paid by international transfer. "inconnu": not recorded. */
+export type ProprietaireProfile = "resident" | "diaspora" | "entreprise" | "inconnu";
 
 /** "actif", or mandate on hold (works, dispute, notice given). */
 export type ProprietaireStatus = "actif" | "suspendu";
@@ -23,7 +23,8 @@ export type ProprietaireBien = {
   quartier: string;
   /** Commune, used by the "Commune" filter. */
   city: string;
-  coordinates: MapCoordinates;
+  /** Null when the property has no position: it is left off the map. */
+  coordinates: MapCoordinates | null;
   /** Rentable units in the property. */
   lots: number;
   /** Management contract the property is under. */
@@ -38,29 +39,33 @@ export type Proprietaire = {
   profile: ProprietaireProfile;
   /** City of residence, e.g. "Lomé", "Paris". */
   residence: string;
-  /** International format without spaces, e.g. "+22890123456". */
+  email?: string;
+  /** International format without spaces, e.g. "+22890123456"; empty when unknown. */
   phone: string;
   status: ProprietaireStatus;
   /** Why the mandate is on hold. */
   statusNote?: string;
   mandate: {
-    type: ProprietaireMandateType;
-    /** ISO dates "YYYY-MM-DD". */
+    /** Left out when not recorded. */
+    type?: ProprietaireMandateType;
+    /** ISO dates "YYYY-MM-DD"; no end date for an open-ended mandate. */
     startDate: string;
-    endDate: string;
+    endDate?: string;
     /** Management fee, % of the rents collected. */
     feePercent: number;
   };
   biens: ProprietaireBien[];
-  /** Rents collected this month for this owner, FCFA. */
+  /** Monthly rents for this owner, FCFA. */
   monthlyRevenue: number;
   reversement: {
     status: ProprietaireReversementStatus;
     channel: ProprietaireTransferChannel;
     /** e.g. "Virement Ecobank", "T-Money". */
     label: string;
-    /** Date of the latest transfer sent to the owner. */
-    lastTransferDate: string;
+    /** Date of the latest transfer sent to the owner, if any. */
+    lastTransferDate?: string;
+    /** Net amount still to pay out this month, FCFA. Left out: rents minus the fee. */
+    amountDue?: number;
     /** Date of the next transfer when "planifie". */
     scheduledDate?: string;
   };

@@ -1,17 +1,23 @@
 "use client";
 
-import { mockProprietaires } from "@/mocks/proprietaires";
+import { todayIso } from "@/features/workspace/hooks/workspace_periods";
+import { useUserResource } from "@/features/workspace/hooks/use_user_resource";
+import { getProprietairesForUser } from "@/lib/api/landlords/landlords.services";
+import type { ScopedUser } from "@/lib/api/shared/roles";
 import type { ProprietairesData } from "../types";
+import { toProprietairesData } from "./proprietaires_mapper";
 
 export type UseProprietairesDataResult = {
-  data: ProprietairesData;
+  data: ProprietairesData | null;
   isLoading: boolean;
+  error: string | null;
 };
 
-/**
- * Owners managed by the agency.
- * Serves mock data for now; swap the body for lib/api/proprietaires once the API exists.
- */
+async function loadProprietaires(user: ScopedUser): Promise<ProprietairesData> {
+  return toProprietairesData(await getProprietairesForUser(user), todayIso());
+}
+
+/** Owners of the signed-in user's management contracts (super admin: every owner). */
 export function useProprietairesData(): UseProprietairesDataResult {
-  return { data: mockProprietaires, isLoading: false };
+  return useUserResource(loadProprietaires);
 }

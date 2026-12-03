@@ -25,6 +25,15 @@ export const GET_RENT_AGREEMENTS_BY_USER_QUERY = `
         usage
         cout_mensuel
         caution_avance
+        lat_propriete
+        long_propriete
+        visuels {
+          id
+          url
+          uri
+          position
+          est_image
+        }
         categorie_propriete {
           id
           denomination

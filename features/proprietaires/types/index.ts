@@ -9,6 +9,8 @@ export type ProprietairesData = {
   /** Reference day for mandate ends, ISO "YYYY-MM-DD". */
   asOf: string;
   proprietaires: Proprietaire[];
+  /** Owners as each management contract alone shows them (its properties, rents and payouts), by contract reference. */
+  proprietairesByContract?: Record<string, Proprietaire[]>;
   /** Owners in the previous months, oldest first. */
   ownersHistory: number[];
   /**

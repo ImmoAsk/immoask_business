@@ -46,6 +46,7 @@ export const profileLabels: Record<ProprietaireProfile, string> = {
   resident: "Résident",
   diaspora: "Diaspora",
   entreprise: "Entreprise",
+  inconnu: "Non renseigné",
 };
 
 // Avatar shades follow the profile: residents light blue, diaspora mid blue, companies deep blue.
@@ -53,4 +54,5 @@ export const avatarTones: Record<ProprietaireProfile, string> = {
   resident: "bg-brand-50 text-brand-700 ring-brand-100 dark:bg-brand-900/60 dark:text-brand-100 dark:ring-brand-700/50",
   diaspora: "bg-brand-100 text-brand-800 ring-brand-200/70 dark:bg-brand-800/60 dark:text-brand-100 dark:ring-brand-700/50",
   entreprise: "bg-brand-900 text-white ring-brand-200 dark:bg-brand-300 dark:text-brand-950 dark:ring-brand-700/50",
+  inconnu: "bg-brand-50 text-brand-700 ring-brand-100 dark:bg-brand-900/60 dark:text-brand-100 dark:ring-brand-700/50",
 };

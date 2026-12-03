@@ -6,6 +6,7 @@ export type * from "./calendrier_disponibilites/calendrier_disponibilites.types"
 export type * from "./comptabilites/comptabilites.types";
 export type * from "./dashboard/dashboard.types";
 export type * from "./landlords/landlords.types";
+export type * from "./locataires/locataires.types";
 export type * from "./maintenances/maintenances.types";
 export type * from "./portofolios/portofolios.types";
 export type * from "./management_agreements/management_agreements.types";

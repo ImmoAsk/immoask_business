@@ -30,26 +30,21 @@ export type Portofolio = {
 /** Role id of the super admin (sees every portfolio, so the query is sent without arguments). */
 export { SUPER_ADMIN_ROLE_ID } from "../shared/roles";
 
-type PortofolioUser = Pick<User, "id" | "name" | "email" | "phone" | "avatar">;
-
 /** The fields selected by GET_PORTOFOLIO_PROPERTIES_QUERY. */
-export type PortofolioPropertyItem = Pick<Portofolio, "id" | "statut"> & {
+export type PortofolioPropertyItem = Pick<Portofolio, "id"> & {
   propriete: Pick<
     Propriete,
     | "id"
     | "titre"
-    | "descriptif"
     | "surface"
     | "usage"
     | "est_disponible"
     | "cout_mensuel"
-    | "statut"
     | "nuo"
     | "piece"
     | "salon"
     | "lat_propriete"
     | "long_propriete"
-    | "cuisine"
     | "etage"
     | "garage"
     | "wc_douche_interne"
@@ -61,22 +56,22 @@ export type PortofolioPropertyItem = Pick<Portofolio, "id" | "statut"> & {
     | "cout_vente"
   > & {
     /** What the property is offered for: denomination "louer", "vendre" or "bailler". */
-    offre: Pick<Offre, "id" | "code" | "denomination"> | null;
-    adresse: Pick<Adresse, "id" | "libelle"> | null;
+    offre: Pick<Offre, "denomination"> | null;
+    adresse: Pick<Adresse, "libelle"> | null;
     /** Pictures and videos; `url` / `uri` is a file name under PROPERTY_VISUALS_URL. */
     visuels:
-      | (Pick<Image, "id" | "url" | "uri" | "position" | "est_image"> | null)[]
+      | (Pick<Image, "url" | "uri" | "position" | "est_image"> | null)[]
       | null;
-    categorie_propriete: Pick<
-      Categorie_propriete,
-      "id" | "denomination"
-    > | null;
-    ville: Pick<Ville, "id" | "denomination"> | null;
-    quartier: Pick<Quartier, "id" | "denomination"> | null;
+    categorie_propriete: Pick<Categorie_propriete, "denomination"> | null;
+    ville: Pick<Ville, "denomination"> | null;
+    quartier: Pick<Quartier, "denomination"> | null;
   };
-  proprietaire: PortofolioUser | null;
-  gestionnaire: PortofolioUser | null;
-  delegue_gestion: PortofolioUser | null;
+  proprietaire: Pick<User, "name"> | null;
+};
+
+/** The half of PortofolioPropertyItem that GET_PORTOFOLIO_PLACES_QUERY selects. */
+export type PortofolioPlaceItem = Pick<PortofolioPropertyItem, "id"> & {
+  propriete: Pick<PortofolioPropertyItem["propriete"], "adresse" | "categorie_propriete" | "ville" | "quartier">;
 };
 
 /** Optional filters of `getPortofolioPropertyByUserID` (ignored for the super admin). */

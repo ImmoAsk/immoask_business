@@ -5,12 +5,12 @@ export type LocataireLeaseType = "residentiel" | "commercial";
 
 export type LocatairePaymentStatus = "a_jour" | "en_retard";
 
-/** How the rent arrives; drives the icon under the amount. */
-export type LocatairePaymentChannel = "virement" | "mobile_money" | "especes";
+/** How the rent arrives; drives the icon under the amount. "autre": not recorded by the backend. */
+export type LocatairePaymentChannel = "virement" | "mobile_money" | "especes" | "autre";
 
 /** State of the latest rent receipt ("quittance"). */
 export type LocataireQuittance =
-  | { kind: "envoyee"; date: string; numero: string }
+  | { kind: "envoyee"; date: string; numero: string; /** Shareable link to the receipt file. */ url?: string }
   | { kind: "en_attente"; note: string }
   | { kind: "relance"; date: string; promiseDate?: string };
 
@@ -22,7 +22,8 @@ export type LocataireBien = {
   kind: PropertyKind;
   quartier: string;
   city: string;
-  coordinates: MapCoordinates;
+  /** Null when the property has no position. */
+  coordinates: MapCoordinates | null;
   photoUrl?: string;
 };
 
@@ -41,7 +42,8 @@ export type Locataire = {
     type: LocataireLeaseType;
     /** ISO dates "YYYY-MM-DD". */
     startDate: string;
-    endDate: string;
+    /** Absent for an open-ended lease. */
+    endDate?: string;
   };
   /** Monthly rent in FCFA. */
   rent: number;

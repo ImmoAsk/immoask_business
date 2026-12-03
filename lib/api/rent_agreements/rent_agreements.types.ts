@@ -3,6 +3,7 @@ import type { User } from "../accounts/accounts.types";
 import type { Contrat_gestion } from "../management_agreements/management_agreements.types";
 import type {
   Categorie_propriete,
+  Image,
   Propriete,
 } from "../properties/properties.types";
 import type { ID, Quartier, Ville } from "../shared/shared.types";
@@ -35,8 +36,16 @@ export type RentAgreementItem = Pick<
 > & {
   propriete: Pick<
     Propriete,
-    "id" | "titre" | "nuo" | "usage" | "cout_mensuel" | "caution_avance"
+    | "id"
+    | "titre"
+    | "nuo"
+    | "usage"
+    | "cout_mensuel"
+    | "caution_avance"
+    | "lat_propriete"
+    | "long_propriete"
   > & {
+    visuels: (Pick<Image, "id" | "url" | "uri" | "position" | "est_image"> | null)[] | null;
     categorie_propriete: Pick<
       Categorie_propriete,
       "id" | "denomination"

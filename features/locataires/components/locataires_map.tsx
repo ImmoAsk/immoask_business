@@ -41,12 +41,14 @@ export function LocatairesMap({
   fill,
   className,
 }: LocatairesMapProps) {
-  const markers: MapMarker[] = locataires.map((locataire) => {
+  const markers: MapMarker[] = locataires.flatMap((locataire) => {
+    const { coordinates } = locataire.bien;
+    if (!coordinates) return [];
     const late = locataire.payment.status === "en_retard";
     const ending = isLeaseEndingSoon(locataire.lease.endDate, asOf);
     return {
       id: locataire.id,
-      coordinates: locataire.bien.coordinates,
+      coordinates,
       label: `${locataire.name} — ${locataire.bien.title} — ${paymentLabel(locataire)}${ending ? " — fin de bail proche" : ""}`,
       place: locataire.bien.city,
       tone: late ? "amber" : ending ? "deep" : "brand",

@@ -1,4 +1,5 @@
 export { commissionPercent, DEPARTURE_WINDOW_DAYS, nextStatus, stayNights } from "./reservations_stay";
+export { toReservation, toReservationsData } from "./reservations_mapper";
 export { useReservationsData } from "./use_reservations_data";
 export type { UseReservationsDataResult } from "./use_reservations_data";
 export { computeReservationsKpis, useReservationsKpis } from "./use_reservations_kpis";

@@ -12,14 +12,16 @@ import { avatarTones, mandateTypes, profileLabels, reversementStatuses } from ".
 
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
-/** "2025-01-05" → "5 janv. 2025" */
-export function formatTransferDate(isoDate: string) {
+/** "2025-01-05" → "5 janv. 2025"; "Aucun virement" without a date. */
+export function formatTransferDate(isoDate: string | undefined) {
+  if (!isoDate) return "Aucun virement";
   const [year, month, day] = isoDate.split("-").map(Number);
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
-/** "Résident · Lomé", "Diaspora · Paris" */
+/** "Résident · Lomé", "Diaspora · Paris"; the address or e-mail alone when the profile is not recorded. */
 export function profileLine(proprietaire: Proprietaire) {
+  if (proprietaire.profile === "inconnu") return proprietaire.residence || proprietaire.email || "";
   return `${profileLabels[proprietaire.profile]} · ${proprietaire.residence}`;
 }
 
@@ -35,6 +37,7 @@ export function ownerInitials(name: string) {
   const words = name
     .split(/\s+/)
     .filter((word) => /^\p{Lu}/u.test(word) && !/^(SA|SARL|SAS|SCI)$/.test(word));
+  if (words.length === 0) return name.trim().charAt(0).toUpperCase();
   const picked = words.length > 1 ? [words[0], words.at(-1)!] : words;
   return picked.map((word) => word[0]).join("");
 }
@@ -76,6 +79,7 @@ export function ProprietairesIdentity({ proprietaire }: { proprietaire: Propriet
 }
 
 export function MandateBadge({ proprietaire }: { proprietaire: Proprietaire }) {
+  if (!proprietaire.mandate.type) return null;
   const mandate = mandateTypes[proprietaire.mandate.type];
   return (
     <span className={cn("inline-flex rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap", mandate.badge)}>

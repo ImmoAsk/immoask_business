@@ -122,6 +122,7 @@ const channelIcons: Record<LocatairePaymentChannel, IconName> = {
   virement: "bank",
   mobile_money: "phone",
   especes: "cash",
+  autre: "wallet",
 };
 
 export function LocatairesRent({ locataire, showChannel = true }: { locataire: Locataire; showChannel?: boolean }) {
@@ -150,7 +151,18 @@ export function QuittanceCell({ locataire }: { locataire: Locataire }) {
             <Icon name="calendarCheck" className="size-4 shrink-0 text-brand-600 dark:text-brand-100" />
             Envoyée le {formatDayMonth(quittance.date)}
           </p>
-          <p className="mt-0.5 truncate pl-5.5 text-xs text-zinc-500 dark:text-zinc-400">N° {quittance.numero}</p>
+          {quittance.url ? (
+            <a
+              href={quittance.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-0.5 block truncate pl-5.5 text-xs font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-100"
+            >
+              N° {quittance.numero}
+            </a>
+          ) : (
+            <p className="mt-0.5 truncate pl-5.5 text-xs text-zinc-500 dark:text-zinc-400">N° {quittance.numero}</p>
+          )}
         </div>
       );
     case "en_attente":

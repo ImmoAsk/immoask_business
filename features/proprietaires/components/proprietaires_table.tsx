@@ -249,8 +249,10 @@ export function proprietairesExportTable(proprietaires: Proprietaire[], asOf: st
       proprietaire.status === "actif" ? "Actif" : `Suspendu — ${proprietaire.statusNote ?? ""}`.trim(),
       proprietaire.biens.length,
       lotCount(proprietaire),
-      mandateTypes[proprietaire.mandate.type].label,
-      `${isoToFr(proprietaire.mandate.endDate)}${isMandateEndingSoon(proprietaire.mandate.endDate, asOf) ? " (à renouveler)" : ""}`,
+      proprietaire.mandate.type ? mandateTypes[proprietaire.mandate.type].label : "",
+      proprietaire.mandate.endDate
+        ? `${isoToFr(proprietaire.mandate.endDate)}${isMandateEndingSoon(proprietaire.mandate.endDate, asOf) ? " (à renouveler)" : ""}`
+        : "",
       proprietaire.monthlyRevenue,
       proprietaire.mandate.feePercent,
       proprietaire.reversement.status === "en_attente" ? netPayout(proprietaire) : 0,

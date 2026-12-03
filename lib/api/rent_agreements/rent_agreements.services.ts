@@ -1,4 +1,4 @@
-import { graphqlRequest, type GraphQLRequestOptions } from "../graphql_client";
+import { graphqlRequestAll, type GraphQLRequestOptions } from "../graphql_client";
 import {
   definedVariables,
   isSuperAdminRole,
@@ -18,35 +18,30 @@ import {
 export type * from "./rent_agreements.types";
 
 /**
- * Leases for the signed-in role, ordered by id.
+ * Leases for the signed-in role, of one or several statuses (in one request), ordered by id.
  * - Super admin (role id 1200): only `statut` is sent → every lease with that status.
  * - Any other role: `statut` + the given `proprietaire_id` / `locataire_id` / `contrat_gestion_id`.
  */
 export async function getContratLocationByUser(
   roleId: RoleId,
   {
-    statut,
     proprietaire_id,
     locataire_id,
     contrat_gestion_id,
-  }: RentAgreementsFilters,
+  }: Omit<RentAgreementsFilters, "statut">,
+  statuts: number[] = Object.values(CONTRAT_STATUT_VALUES),
   options: GraphQLRequestOptions = {},
 ): Promise<RentAgreementItem[]> {
-  const variables: RentAgreementsFilters = isSuperAdminRole(roleId)
-    ? { statut }
-    : {
-        statut,
-        ...definedVariables({
-          proprietaire_id,
-          locataire_id,
-          contrat_gestion_id,
-        }),
-      };
-  const data = await graphqlRequest<
+  const filters = isSuperAdminRole(roleId)
+    ? {}
+    : definedVariables({ proprietaire_id, locataire_id, contrat_gestion_id });
+  const results = await graphqlRequestAll<
     { getContractsByKeyWords: RentAgreementItem[] | null },
     RentAgreementsFilters
-  >(GET_RENT_AGREEMENTS_BY_USER_QUERY, variables, options);
-  return data.getContractsByKeyWords ?? [];
+  >(GET_RENT_AGREEMENTS_BY_USER_QUERY, statuts.map((statut) => ({ statut, ...filters })), options);
+  return results
+    .flatMap((data) => data.getContractsByKeyWords ?? [])
+    .sort((a, b) => Number(a.id) - Number(b.id));
 }
 
 const rentAgreementsCache = memoByKey<RentAgreementItem[]>();
@@ -62,12 +57,6 @@ export function getRentAgreementsForUser(
   return rentAgreementsCache(userCacheKey(user), async () => {
     const field = userIdFieldOf(user);
     if (field !== null && field !== "proprietaire_id") return [];
-    const filters = field ? { proprietaire_id: Number(user.id) } : {};
-    const lists = await Promise.all(
-      Object.values(CONTRAT_STATUT_VALUES).map((statut) =>
-        getContratLocationByUser(user.role?.id, { statut, ...filters }),
-      ),
-    );
-    return lists.flat().sort((a, b) => Number(a.id) - Number(b.id));
+    return getContratLocationByUser(user.role?.id, field ? { proprietaire_id: Number(user.id) } : {});
   });
 }

@@ -47,12 +47,13 @@ export type GraphQLRequestOptions = {
   headers?: HeadersInit;
 };
 
-/** Sends a query or mutation to the ImmoAsk GraphQL API and returns its `data`. */
-export async function graphqlRequest<TData, TVariables extends Record<string, unknown> = Record<string, never>>(
-  query: string,
-  variables?: TVariables,
-  { token, signal, headers }: GraphQLRequestOptions = {},
-): Promise<TData> {
+type GraphQLOperation = { query: string; variables: Record<string, unknown> };
+
+/** Posts one operation, or several in a single HTTP request, and returns the `data` of each, in order. */
+async function send(
+  operations: GraphQLOperation[],
+  { token, signal, headers }: GraphQLRequestOptions,
+): Promise<unknown[]> {
   const bearer = token === undefined ? getAccessToken() : token;
 
   let response: Response;
@@ -65,31 +66,57 @@ export async function graphqlRequest<TData, TVariables extends Record<string, un
         ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
         ...headers,
       },
-      body: JSON.stringify({ query, variables: variables ?? {} }),
+      body: JSON.stringify(operations.length === 1 ? operations[0] : operations),
       signal,
     });
   } catch (cause) {
     throw new GraphQLRequestError("network", "Unable to reach the API.", { cause });
   }
 
-  let payload: GraphQLResponse<TData>;
+  let payload: GraphQLResponse<unknown> | GraphQLResponse<unknown>[];
   try {
-    payload = (await response.json()) as GraphQLResponse<TData>;
+    payload = await response.json();
   } catch (cause) {
     if (token === undefined && bearer && response.status === 401) clearSession();
     throw new GraphQLRequestError("network", `Invalid API response (HTTP ${response.status}).`, { status: response.status, cause });
   }
 
-  if (payload.errors?.length || !response.ok) {
-    const error = payload.errors?.length
-      ? new GraphQLRequestError("graphql", payload.errors[0].message, { status: response.status, errors: payload.errors })
+  // A request refused as a whole (rate limit, authentication…) gets a single answer, even for several operations.
+  const results = Array.isArray(payload) ? payload : [payload];
+  const errors = results.flatMap((result) => result.errors ?? []);
+  if (errors.length || !response.ok) {
+    const error = errors.length
+      ? new GraphQLRequestError("graphql", errors[0].message, { status: response.status, errors })
       : new GraphQLRequestError("network", `API request failed (HTTP ${response.status}).`, { status: response.status });
     // The stored token was refused (expired or revoked): sign out so the app sends the user back to /login.
     if (token === undefined && bearer && error.isAuthenticationError) clearSession();
     throw error;
   }
-  if (payload.data == null) {
+  if (results.length !== operations.length || results.some((result) => result.data == null)) {
     throw new GraphQLRequestError("network", `API request failed (HTTP ${response.status}).`, { status: response.status });
   }
-  return payload.data;
+  return results.map((result) => result.data);
+}
+
+/** Sends a query or mutation to the ImmoAsk GraphQL API and returns its `data`. */
+export async function graphqlRequest<TData, TVariables extends Record<string, unknown> = Record<string, never>>(
+  query: string,
+  variables?: TVariables,
+  options: GraphQLRequestOptions = {},
+): Promise<TData> {
+  const [data] = await send([{ query, variables: variables ?? {} }], options);
+  return data as TData;
+}
+
+/**
+ * Sends the same query once per set of variables, in a single HTTP request, and returns each `data` in order.
+ * The server runs them one after the other: use it for results that are needed together. Fails if any of them fails.
+ */
+export async function graphqlRequestAll<TData, TVariables extends Record<string, unknown>>(
+  query: string,
+  variablesList: TVariables[],
+  options: GraphQLRequestOptions = {},
+): Promise<TData[]> {
+  if (variablesList.length === 0) return [];
+  return (await send(variablesList.map((variables) => ({ query, variables })), options)) as TData[];
 }

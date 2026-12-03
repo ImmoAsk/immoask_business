@@ -1,5 +1,5 @@
-import type { PropertyKind } from "@/components/ui/property_thumbnail";
 import { encaissementReceiptUrl } from "@/lib/api/config";
+import { propertyKindOf } from "@/features/portofolios/hooks/portofolio_mapper";
 import { agreementReference } from "@/features/management_agreements/hooks/management_agreements_mapper";
 import {
   ENCAISSEMENT_STATUT_VALUES,
@@ -15,29 +15,11 @@ import type {
 } from "../types";
 import { isReceived, linesTotal } from "./rent_collections_money";
 
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Thumbnail kind from the property category, falling back on the usage. */
-function kindOf({ contrat: { propriete } }: EncaissementItem): PropertyKind {
-  const category = normalize(propriete.categorie_propriete?.denomination ?? "");
-  if (category.includes("terrain") || category.includes("parcelle"))
-    return "terrain";
-  if (category.includes("immeuble")) return "immeuble";
-  if (category.includes("studio") || category.includes("chambre"))
-    return "studio";
-  if (category.includes("appart")) return "appartement";
-  if (/boutique|magasin|bureau|commerc|entrepot/.test(category))
-    return "boutique";
-  if (category.includes("villa") || category.includes("maison")) return "villa";
-  return propriete.usage === "Commercial" ? "boutique" : "villa";
-}
+const kindOf = ({ contrat: { propriete } }: EncaissementItem) =>
+  propertyKindOf(propriete.categorie_propriete?.denomination, propriete.usage);
 
 /** "Appartement N°2041", or the property title without a category. */
 function propertyTitle({ contrat: { propriete } }: EncaissementItem) {
@@ -89,6 +71,9 @@ function lineOf(item: EncaissementItem): RentCollectionLine {
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
+/** "ENC-0250": the payment's reference, shown on screens and receipts. */
+export const encaissementReference = (id: string) => `ENC-${id.padStart(4, "0")}`;
+
 /** A backend payment as the rent collections screen shows it. */
 export function toRentCollection(item: EncaissementItem, today: string): RentCollection {
   const received = item.statut === ENCAISSEMENT_STATUT_VALUES.Encaisse;
@@ -107,7 +92,7 @@ export function toRentCollection(item: EncaissementItem, today: string): RentCol
   const { propriete, locataire } = item.contrat;
   return {
     id: item.id,
-    reference: `ENC-${item.id.padStart(4, "0")}`,
+    reference: encaissementReference(item.id),
     date,
     tenant: { name: locataire?.name ?? "—", phone: locataire?.phone ?? "" },
     bien: {

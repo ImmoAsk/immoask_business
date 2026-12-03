@@ -261,7 +261,7 @@ export function locatairesExportTable(locataires: Locataire[]): ExportTable {
       locataire.bien.quartier,
       locataire.bien.city,
       leaseTypes[locataire.lease.type].label,
-      locataire.lease.endDate.split("-").reverse().join("/"),
+      locataire.lease.endDate?.split("-").reverse().join("/") ?? "—",
       locataire.rent,
       locataire.payment.label,
       paymentLabel(locataire),

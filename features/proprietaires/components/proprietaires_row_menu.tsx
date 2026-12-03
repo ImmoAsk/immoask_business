@@ -76,23 +76,27 @@ export function ProprietairesRowMenu({ proprietaire, mandateEndingSoon = false, 
               </button>
             </li>
           ) : null}
-          <li role="none">
-            <a
-              role="menuitem"
-              href={`https://wa.me/${proprietaire.phone.replace(/\D/g, "")}`}
-              target="_blank"
-              rel="noreferrer"
-              className={item}
-              onClick={() => setOpen(false)}
-            >
-              <Icon name="whatsapp" className="size-4 text-brand-600" /> Écrire sur WhatsApp
-            </a>
-          </li>
-          <li role="none">
-            <a role="menuitem" href={`tel:${proprietaire.phone}`} className={item} onClick={() => setOpen(false)}>
-              <Icon name="phone" className="size-4 text-zinc-400" /> Appeler
-            </a>
-          </li>
+          {proprietaire.phone ? (
+            <>
+              <li role="none">
+                <a
+                  role="menuitem"
+                  href={`https://wa.me/${proprietaire.phone.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={item}
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon name="whatsapp" className="size-4 text-brand-600" /> Écrire sur WhatsApp
+                </a>
+              </li>
+              <li role="none">
+                <a role="menuitem" href={`tel:${proprietaire.phone}`} className={item} onClick={() => setOpen(false)}>
+                  <Icon name="phone" className="size-4 text-zinc-400" /> Appeler
+                </a>
+              </li>
+            </>
+          ) : null}
           {mandateEndingSoon ? (
             <li role="none">
               <button type="button" role="menuitem" className={item} onClick={() => pick("renouveler")}>

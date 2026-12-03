@@ -1,8 +1,9 @@
 import { daysBetween } from "@/lib/utils/dates";
 import type { Reservation, ReservationStatus } from "../types";
 
-export function stayNights(reservation: Reservation) {
-  return daysBetween(reservation.arrival, reservation.departure);
+/** Nights of the stay; 0 when the recorded departure is before the arrival. */
+export function stayNights({ arrival, departure }: Pick<Reservation, "arrival" | "departure">) {
+  return Math.max(0, daysBetween(arrival, departure));
 }
 
 /** Commission as a share of the stay's price, %. */

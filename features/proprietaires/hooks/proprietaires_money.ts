@@ -1,8 +1,8 @@
 import type { Proprietaire } from "../types";
 
-/** Rents collected minus the management fee: what the owner receives. */
+/** What the owner is still to receive: rents minus the management fee. */
 export function netPayout(proprietaire: Proprietaire) {
-  return Math.round(proprietaire.monthlyRevenue * (1 - proprietaire.mandate.feePercent / 100));
+  return proprietaire.reversement.amountDue ?? Math.round(proprietaire.monthlyRevenue * (1 - proprietaire.mandate.feePercent / 100));
 }
 
 export function lotCount(proprietaire: Proprietaire) {

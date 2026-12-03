@@ -6,7 +6,7 @@ import { nextStatus } from "./reservations_stay";
 
 /**
  * Reservations, moved along by check-in and check-out.
- * Kept in memory for now: wire `advance` to lib/api/reservations once the API exists.
+ * Kept in memory for now: wire `advance` to the API's `updateReservation` mutation to save it.
  */
 export function useReservationsStore(initial: Reservation[]) {
   const [reservations, setReservations] = useState(initial);

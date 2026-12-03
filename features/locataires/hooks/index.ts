@@ -1,4 +1,5 @@
 export { daysBetween, isLeaseEndingSoon, LEASE_END_WINDOW_DAYS } from "./locataires_dates";
+export { paymentStatusOn, toLocataire, toLocatairesData } from "./locataires_mapper";
 export { useLocatairesData } from "./use_locataires_data";
 export type { UseLocatairesDataResult } from "./use_locataires_data";
 export { computeLocatairesKpis, useLocatairesKpis } from "./use_locataires_kpis";

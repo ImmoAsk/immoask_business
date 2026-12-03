@@ -19,8 +19,11 @@ const normalize = (text: string) =>
     .toLowerCase();
 
 /** Thumbnail kind from the backend category ("Villa", "Appartement meublé"…), falling back on the usage. */
-function kindOf({ propriete }: PortofolioPropertyItem): PropertyKind {
-  const category = normalize(propriete.categorie_propriete?.denomination ?? "");
+export function propertyKindOf(
+  denomination: string | null | undefined,
+  usage: string | null | undefined,
+): PropertyKind {
+  const category = normalize(denomination ?? "");
   if (category.includes("terrain") || category.includes("parcelle"))
     return "terrain";
   if (category.includes("immeuble")) return "immeuble";
@@ -30,8 +33,11 @@ function kindOf({ propriete }: PortofolioPropertyItem): PropertyKind {
   if (/boutique|magasin|bureau|commerc|entrepot/.test(category))
     return "boutique";
   if (category.includes("villa") || category.includes("maison")) return "villa";
-  return propriete.usage === "Commercial" ? "boutique" : "villa";
+  return usage === "Commercial" ? "boutique" : "villa";
 }
+
+const kindOf = ({ propriete }: PortofolioPropertyItem) =>
+  propertyKindOf(propriete.categorie_propriete?.denomination, propriete.usage);
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -72,7 +78,9 @@ const isDefaultPhoto = (file: string) => file.startsWith("defaut-immobilier");
  */
 export function photoOf({
   propriete,
-}: PortofolioPropertyItem): string | undefined {
+}: {
+  propriete: Pick<PortofolioPropertyItem["propriete"], "visuels">;
+}): string | undefined {
   const files = (propriete.visuels ?? [])
     .flatMap((visuel) =>
       visuel && visuel.est_image === "Image"

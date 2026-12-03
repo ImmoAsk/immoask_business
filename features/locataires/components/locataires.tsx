@@ -9,7 +9,7 @@ import { useLocatairesKpis } from "../hooks/use_locataires_kpis";
 import { DEFAULT_LOCATAIRE_FILTERS, useLocatairesList } from "../hooks/use_locataires_list";
 import { useLocatairesInScope } from "../hooks/use_locataires_scope";
 import { useLocatairesSelection } from "../hooks/use_locataires_selection";
-import type { LocataireView } from "../types";
+import type { LocatairesData, LocataireView } from "../types";
 import { LocatairesCard } from "./locataires_card";
 import { LocatairesFilters, LocatairesQuickFilters, LocatairesViewSwitch } from "./locataires_filters";
 import { LocatairesKpi } from "./locataires_kpi";
@@ -21,7 +21,21 @@ import { LocatairesTable } from "./locataires_table";
 
 /** Tenants page: KPIs, search & filters, then a table or a list beside a map. */
 export function Locataires() {
-  const { data } = useLocatairesData();
+  const { data, isLoading, error } = useLocatairesData();
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Locataires</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {isLoading ? "Chargement des locataires…" : `Locataires indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <LocatairesLoaded data={data} />;
+}
+
+function LocatairesLoaded({ data }: { data: LocatairesData }) {
   const { locataires, activeHistory, upToDateRateHistory } = useLocatairesInScope(data);
   const kpis = useLocatairesKpis(locataires, data.asOf, activeHistory, upToDateRateHistory);
   const list = useLocatairesList(locataires, data.asOf);

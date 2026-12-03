@@ -9,7 +9,7 @@ import { useReservationsList } from "../hooks/use_reservations_list";
 import { useReservationsInScope } from "../hooks/use_reservations_scope";
 import { useReservationsSelection } from "../hooks/use_reservations_selection";
 import { useReservationsStore } from "../hooks/use_reservations_store";
-import type { Reservation } from "../types";
+import type { Reservation, ReservationsData } from "../types";
 import { ReservationsDetail } from "./reservations_detail";
 import { ReservationsFilters } from "./reservations_filters";
 import { ReservationsKpi } from "./reservations_kpi";
@@ -19,7 +19,21 @@ const DETAIL_ID = "reservation-detail";
 
 /** "Réservations": stays in furnished properties, from booking to check-out. */
 export function Reservations() {
-  const { data } = useReservationsData();
+  const { data, isLoading, error } = useReservationsData();
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Réservations</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {isLoading ? "Chargement des réservations…" : `Réservations indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <ReservationsLoaded data={data} />;
+}
+
+function ReservationsLoaded({ data }: { data: ReservationsData }) {
   const store = useReservationsStore(data.reservations);
   const reservations = useReservationsInScope(store.reservations);
   const kpis = useReservationsKpis(reservations, data.asOf, data.newHistory);

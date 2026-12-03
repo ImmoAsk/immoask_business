@@ -1,5 +1,9 @@
 import { graphqlRequest, type GraphQLRequestOptions } from "../graphql_client";
-import { GET_PORTOFOLIO_PROPERTIES_QUERY } from "./portofolios.queries";
+import {
+  GET_PORTOFOLIO_DETAILS_QUERY,
+  GET_PORTOFOLIO_PLACES_QUERY,
+  GET_PORTOFOLIO_PROPERTIES_QUERY,
+} from "./portofolios.queries";
 import {
   definedVariables,
   isSuperAdminRole,
@@ -11,6 +15,7 @@ import {
   type ScopedUser,
 } from "../shared/roles";
 import type {
+  PortofolioPlaceItem,
   PortofolioPropertiesFilters,
   PortofolioPropertyItem,
 } from "./portofolios.types";
@@ -18,6 +23,20 @@ import type {
 export type * from "./portofolios.types";
 
 export { isSuperAdminRole } from "../shared/roles";
+
+/** Every portfolio, loaded as two parallel halves (see GET_PORTOFOLIO_DETAILS_QUERY). */
+async function fetchAllPortofolios(options: GraphQLRequestOptions): Promise<PortofolioPropertyItem[]> {
+  type Result<T> = { getPortofolioPropertyByUserID: T[] | null };
+  const [details, places] = await Promise.all([
+    graphqlRequest<Result<PortofolioPropertyItem>>(GET_PORTOFOLIO_DETAILS_QUERY, undefined, options),
+    graphqlRequest<Result<PortofolioPlaceItem>>(GET_PORTOFOLIO_PLACES_QUERY, undefined, options),
+  ]);
+  const placeById = new Map((places.getPortofolioPropertyByUserID ?? []).map((item) => [item.id, item.propriete]));
+  return (details.getPortofolioPropertyByUserID ?? []).map((item) => ({
+    ...item,
+    propriete: { ...item.propriete, ...placeById.get(item.id) },
+  }));
+}
 
 /**
  * Portfolio properties for the signed-in role.
@@ -29,13 +48,11 @@ export async function getPortofolioProperties(
   filters: PortofolioPropertiesFilters = {},
   options: GraphQLRequestOptions = {},
 ): Promise<PortofolioPropertyItem[]> {
-  const variables = isSuperAdminRole(roleId)
-    ? undefined
-    : definedVariables(filters);
+  if (isSuperAdminRole(roleId)) return fetchAllPortofolios(options);
   const data = await graphqlRequest<
     { getPortofolioPropertyByUserID: PortofolioPropertyItem[] | null },
     PortofolioPropertiesFilters
-  >(GET_PORTOFOLIO_PROPERTIES_QUERY, variables, options);
+  >(GET_PORTOFOLIO_PROPERTIES_QUERY, definedVariables(filters), options);
   return data.getPortofolioPropertyByUserID ?? [];
 }
 
