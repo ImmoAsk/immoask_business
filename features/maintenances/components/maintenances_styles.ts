@@ -19,6 +19,7 @@ export const categoryIcons: Record<MaintenanceCategory, IconName> = {
   serrurerie: "lock",
   peinture: "paintRoller",
   toiture: "home",
+  autre: "wrench",
 };
 
 export const maintenanceStatuses: Record<MaintenanceStatus, { label: string; step: string; badge: string; dot: string; action: string }> = {

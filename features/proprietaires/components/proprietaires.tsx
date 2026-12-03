@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
@@ -19,15 +20,20 @@ import { ProprietairesSearch } from "./proprietaires_search";
 import { proprietairesPanel } from "./proprietaires_styles";
 import { ProprietairesTable } from "./proprietaires_table";
 
+const DESCRIPTION = "Suivez vos mandants, leurs portefeuilles et leurs reversements.";
+
 /** Owners page: KPIs, search & filters, then a table or a list beside a map of their properties. */
 export function Proprietaires() {
   const { data, isLoading, error } = useProprietairesData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Propriétaires" description={DESCRIPTION} label="Chargement des propriétaires…" />;
+  }
   if (!data) {
     return (
       <div className="mx-auto max-w-[1400px]">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Propriétaires</h1>
         <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
-          {isLoading ? "Chargement des propriétaires…" : `Propriétaires indisponibles${error ? ` : ${error}` : ""}`}
+          {`Propriétaires indisponibles${error ? ` : ${error}` : ""}`}
         </p>
       </div>
     );
@@ -65,7 +71,7 @@ function ProprietairesLoaded({ data }: { data: ProprietairesData }) {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Propriétaires</h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Suivez vos mandants, leurs portefeuilles et leurs reversements.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

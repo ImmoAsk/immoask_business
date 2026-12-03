@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { terminationEffectiveDate } from "../hooks/rent_agreements_status";
@@ -18,15 +19,21 @@ import { RentTerminateDialog } from "./rent_agreements_terminate_dialog";
 
 const DETAIL_ID = "rent-agreement-detail";
 
+const DESCRIPTION =
+  "Chaque location s'appuie sur un contrat de gestion et un bien : suivez les loyers, les cautions et les échéances.";
+
 /** "Contrats de location": leases, each attached to a management agreement and a property. */
 export function RentAgreements() {
   const { data, isLoading, error } = useRentAgreementsData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Contrats de location" description={DESCRIPTION} label="Chargement des contrats…" detail />;
+  }
   if (!data) {
     return (
       <div className="mx-auto max-w-[1400px]">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Contrats de location</h1>
         <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
-          {isLoading ? "Chargement des contrats…" : `Contrats indisponibles${error ? ` : ${error}` : ""}`}
+          {`Contrats indisponibles${error ? ` : ${error}` : ""}`}
         </p>
       </div>
     );
@@ -68,7 +75,7 @@ function RentAgreementsLoaded({ data }: { data: RentAgreementsData }) {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Contrats de location</h1>
         <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Chaque location s&apos;appuie sur un contrat de gestion et un bien : suivez les loyers, les cautions et les échéances.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

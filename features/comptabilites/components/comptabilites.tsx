@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useComptabilitesData } from "../hooks/use_comptabilites_data";
 import { useComptabilitesKpis } from "../hooks/use_comptabilites_kpis";
 import { useComptabilitesList } from "../hooks/use_comptabilites_list";
 import { useComptabilitesInScope } from "../hooks/use_comptabilites_scope";
-import type { ComptabiliteView } from "../types";
+import type { ComptabilitesData, ComptabiliteView } from "../types";
 import { ComptabilitesBreakdown } from "./comptabilites_breakdown";
 import { ComptabilitesCategoryChart } from "./comptabilites_category_chart";
 import { ComptabilitesAdvancedFilters, ComptabilitesFilters, ComptabilitesViewSwitch } from "./comptabilites_filters";
@@ -18,8 +19,31 @@ import { ComptabilitesTable } from "./comptabilites_table";
 
 /** Accounting page: monthly figures, trends, breakdowns and the operations of the month. */
 export function Comptabilites() {
-  const { data } = useComptabilitesData();
-  // The header's management contract decides whose books are shown.
+  const { data, isLoading, error } = useComptabilitesData();
+  if (isLoading) {
+    return (
+      <ListPageSkeleton
+        title="Comptabilité"
+        description="Recettes, dépenses et solde du mois, opération par opération."
+        label="Chargement de la comptabilité…"
+      />
+    );
+  }
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Comptabilité</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {`Comptabilité indisponible${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <ComptabilitesLoaded data={data} />;
+}
+
+function ComptabilitesLoaded({ data }: { data: ComptabilitesData }) {
+  // The header's management contract and month decide which books are shown.
   const books = useComptabilitesInScope(data);
   const { kpis, series, incomeBreakdown, expenseBreakdown } = useComptabilitesKpis(books);
   const list = useComptabilitesList(books.operations, books.asOf);
@@ -31,7 +55,7 @@ export function Comptabilites() {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Comptabilité</h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Recettes, dépenses et solde de {monthLong(data.asOf.slice(0, 7))}, opération par opération.
+          Recettes, dépenses et solde de {monthLong(books.asOf.slice(0, 7))}, opération par opération.
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

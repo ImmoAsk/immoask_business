@@ -1,38 +1,48 @@
 "use client";
 
 import { useWorkspaceScope } from "@/features/workspace/hooks";
-import type { ComptabiliteMonthTotals, ComptabilitesBooks, ComptabilitesData } from "../types";
+import type { ComptabilitesBooks, ComptabilitesData } from "../types";
+
+/** Months before the one shown, for the trends and the 12-month chart. */
+const PREVIOUS_MONTHS = 11;
+
+/** The `count` months before `month` ("YYYY-MM"), oldest first. */
+function monthsBefore(month: string, count: number) {
+  const [year, number] = month.split("-").map(Number);
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(year, number - 1 - (count - index), 1)).toISOString().slice(0, 7),
+  );
+}
+
+const total = (entries: { amount: number }[]) => entries.reduce((sum, entry) => sum + entry.amount, 0);
 
 /**
- * The books of the header's management contract, or every contract's added up.
- * Operations, closed months and the balance sheet all follow the same contract, so the cards, charts and table agree.
+ * The books of the header's management contract (or every contract's) and month (or the month in progress).
+ * Operations, previous months and bank deposits all follow the same selection, so the cards, charts and table agree.
  */
 export function useComptabilitesInScope(data: ComptabilitesData): ComptabilitesBooks {
   const scope = useWorkspaceScope();
-  const inScope = (reference: string) => scope.matchesContract(reference);
+  // A past month is read as of its last day.
+  const asOf = scope.period && scope.period.end < data.asOf ? scope.period.end : data.asOf;
+  const month = asOf.slice(0, 7);
 
-  // Every closed month stays in the series, at zero for a contract not yet signed or already ended,
-  // so "vs mois dernier" always compares with the month just before.
-  const months = new Map<string, ComptabiliteMonthTotals>();
-  for (const entry of data.history) {
-    if (!months.has(entry.month)) months.set(entry.month, { month: entry.month, income: 0, expenses: 0 });
-  }
-  for (const entry of data.history) {
-    if (!inScope(entry.management)) continue;
-    const month = months.get(entry.month)!;
-    month.income += entry.income;
-    month.expenses += entry.expenses;
-  }
-
-  const ledgers = data.ledgers.filter((ledger) => inScope(ledger.management));
+  const operations = data.operations.filter((operation) => scope.matchesContract(operation.management.reference));
+  const deposits = data.deposits.filter((deposit) => scope.matchesContract(deposit.management.reference));
+  const during = <T extends { date: string }>(entries: T[], isoMonth: string) =>
+    entries.filter((entry) => entry.date.startsWith(isoMonth));
 
   return {
-    asOf: data.asOf,
-    operations: data.operations.filter((operation) => inScope(operation.management.reference)),
-    history: [...months.values()].sort((a, b) => a.month.localeCompare(b.month)),
-    ledger: {
-      assets: ledgers.reduce((sum, ledger) => sum + ledger.assets, 0),
-      liabilities: ledgers.reduce((sum, ledger) => sum + ledger.liabilities, 0),
-    },
+    asOf,
+    operations: during(operations, month),
+    deposits: total(during(deposits, month)),
+    history: monthsBefore(month, PREVIOUS_MONTHS).map((previous) => {
+      const entries = during(operations, previous);
+      return {
+        month: previous,
+        income: total(entries.filter((operation) => operation.flow === "recette")),
+        expenses: total(entries.filter((operation) => operation.flow === "depense")),
+        deposits: total(during(deposits, previous)),
+      };
+    }),
   };
 }

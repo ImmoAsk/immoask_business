@@ -13,15 +13,16 @@ export type ComptabiliteStatus = "regle" | "en_attente" | "en_cours";
 
 export type ComptabiliteOperation = {
   id: string;
-  /** Accounting voucher number, e.g. "OP-2026-1142". */
+  /** Accounting voucher number, e.g. "OP-0305". */
   reference: string;
   /** ISO "YYYY-MM-DD". */
   date: string;
   flow: ComptabiliteFlow;
   category: ComptabiliteCategory;
   description: string;
+  /** "—" for an entry without a lease. */
   bien: string;
-  /** Management contract whose books carry the operation. */
+  /** Management contract whose books carry the operation; empty reference when it cannot be told. */
   management: { reference: string };
   /** Tenant or supplier; absent for internal entries. */
   counterparty?: string;
@@ -30,23 +31,19 @@ export type ComptabiliteOperation = {
   status: ComptabiliteStatus;
 };
 
+/** Collected money moved to the bank: neither income nor expense. */
+export type ComptabiliteDeposit = {
+  /** ISO "YYYY-MM-DD". */
+  date: string;
+  /** FCFA. */
+  amount: number;
+  management: { reference: string };
+};
+
 /** Totals of a past month, ISO "YYYY-MM". */
 export type ComptabiliteMonthTotals = {
   month: string;
   income: number;
   expenses: number;
-};
-
-/** A closed month in one management contract's books. */
-export type ComptabiliteContractMonth = ComptabiliteMonthTotals & {
-  /** Management contract reference. */
-  management: string;
-};
-
-/** Balance sheet totals, FCFA. */
-export type ComptabiliteLedger = { assets: number; liabilities: number };
-
-/** One management contract's balance sheet. */
-export type ComptabiliteContractLedger = ComptabiliteLedger & {
-  management: string;
+  deposits: number;
 };

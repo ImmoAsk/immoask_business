@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { nextStatus } from "../hooks/reservations_stay";
@@ -17,15 +18,21 @@ import { ReservationsTable } from "./reservations_table";
 
 const DETAIL_ID = "reservation-detail";
 
+const DESCRIPTION =
+  "Séjours des biens immobiliers meublés : arrivées, départs, lieux de prise en charge et suivi de chaque locataire.";
+
 /** "Réservations": stays in furnished properties, from booking to check-out. */
 export function Reservations() {
   const { data, isLoading, error } = useReservationsData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Réservations" description={DESCRIPTION} label="Chargement des réservations…" detail />;
+  }
   if (!data) {
     return (
       <div className="mx-auto max-w-[1400px]">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Réservations</h1>
         <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
-          {isLoading ? "Chargement des réservations…" : `Réservations indisponibles${error ? ` : ${error}` : ""}`}
+          {`Réservations indisponibles${error ? ` : ${error}` : ""}`}
         </p>
       </div>
     );
@@ -66,7 +73,7 @@ function ReservationsLoaded({ data }: { data: ReservationsData }) {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Réservations</h1>
         <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Séjours des biens immobiliers meublés : arrivées, départs, lieux de prise en charge et suivi de chaque locataire.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

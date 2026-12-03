@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { focusRing } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { ThemeToggle } from "./theme_toggle";
@@ -16,6 +17,8 @@ export type HeaderSelect = {
   options: HeaderOption[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** The options are still loading: a placeholder is shown instead of the select. */
+  loading?: boolean;
 };
 
 export type HeaderProps = {
@@ -125,6 +128,16 @@ export function Header({
 }
 
 function PillSelect({ select, icon, className }: { select: HeaderSelect; icon: IconName; className?: string }) {
+  if (select.loading) {
+    return (
+      <div role="status" className={cn(pill, className)}>
+        <span className="sr-only">{`${select.label} : chargement…`}</span>
+        <Icon name={icon} className="size-5 shrink-0 text-zinc-500" />
+        <Skeleton className="h-4 w-28" />
+      </div>
+    );
+  }
+
   const active = select.options[0]?.value !== select.value;
   return (
     <label

@@ -7,7 +7,7 @@ export const COMPTABILITE_CATEGORIES: Record<ComptabiliteCategory, { label: stri
   charges_locatives: { label: "Charges locatives", short: "Charges loc.", flow: "recette" },
   entretien: { label: "Entretien", short: "Entretien", flow: "depense" },
   charges_communes: { label: "Charges communes", short: "Charge", flow: "depense" },
-  autre: { label: "Autres", short: "Autre", flow: "depense" },
+  autre: { label: "Frais de gestion et autres", short: "Frais et autres", flow: "depense" },
 };
 
 export const INCOME_CATEGORIES = ["loyer", "caution", "charges_locatives"] as const;

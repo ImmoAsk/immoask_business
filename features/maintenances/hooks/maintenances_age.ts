@@ -33,4 +33,5 @@ export const CATEGORY_LABELS: Record<MaintenanceCategory, string> = {
   serrurerie: "Serrurerie",
   peinture: "Peinture",
   toiture: "Toiture",
+  autre: "Autre",
 };

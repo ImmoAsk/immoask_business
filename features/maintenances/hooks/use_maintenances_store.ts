@@ -6,7 +6,7 @@ import { nextStatus } from "./maintenances_age";
 
 /**
  * Repair requests, moved along as work starts and ends.
- * Kept in memory for now: wire `advance` to lib/api/maintenances once the API exists.
+ * Kept in memory for now: wire `advance` to lib/api/maintenances once the backend has a mutation for it.
  */
 export function useMaintenancesStore(initial: Maintenance[]) {
   const [maintenances, setMaintenances] = useState(initial);

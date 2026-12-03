@@ -21,12 +21,12 @@ function trend(history: number[]): ComptabiliteTrend {
   };
 }
 
-/** Months of the chart: closed months, then the month in progress computed from its operations. */
+/** Months of the chart: previous months, then the month shown, computed from its operations. */
 export function computeMonthlySeries(data: ComptabilitesBooks): ComptabiliteMonthPoint[] {
   const income = sum(data.operations.filter((operation) => operation.flow === "recette"));
   const expenses = sum(data.operations.filter((operation) => operation.flow === "depense"));
   return [
-    ...data.history.map((month) => ({ ...month, balance: month.income - month.expenses, current: false })),
+    ...data.history.map(({ month, income, expenses }) => ({ month, income, expenses, balance: income - expenses, current: false })),
     { month: data.asOf.slice(0, 7), income, expenses, balance: income - expenses, current: true },
   ];
 }
@@ -65,7 +65,7 @@ export function computeComptabilitesKpis(data: ComptabilitesBooks) {
     income: trend(series.map((month) => month.income)),
     expenses: trend(series.map((month) => month.expenses)),
     balance: trend(series.map((month) => month.balance)),
-    ledger: { ...data.ledger, balanced: data.ledger.assets === data.ledger.liabilities },
+    deposits: trend([...data.history.map((month) => month.deposits), data.deposits]),
   };
   return {
     kpis,

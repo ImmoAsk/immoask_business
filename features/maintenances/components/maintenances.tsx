@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { nextStatus } from "../hooks/maintenances_age";
@@ -9,7 +10,7 @@ import { useMaintenancesList } from "../hooks/use_maintenances_list";
 import { useMaintenancesInScope } from "../hooks/use_maintenances_scope";
 import { useMaintenancesSelection } from "../hooks/use_maintenances_selection";
 import { useMaintenancesStore } from "../hooks/use_maintenances_store";
-import type { Maintenance } from "../types";
+import type { Maintenance, MaintenancesData } from "../types";
 import { MaintenancesDetail } from "./maintenances_detail";
 import { MaintenancesFilters } from "./maintenances_filters";
 import { MaintenancesKpi } from "./maintenances_kpi";
@@ -17,9 +18,29 @@ import { MaintenancesTable } from "./maintenances_table";
 
 const DETAIL_ID = "maintenance-detail";
 
+const DESCRIPTION =
+  "Suivez les demandes d'intervention sur vos biens, de la création à la résolution, avec leur photo et leur catégorie.";
+
 /** "Maintenances": repair requests on managed properties, from creation to resolution. */
 export function Maintenances() {
-  const { data } = useMaintenancesData();
+  const { data, isLoading, error } = useMaintenancesData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Maintenances" description={DESCRIPTION} label="Chargement des maintenances…" detail />;
+  }
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Maintenances</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {`Maintenances indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <MaintenancesLoaded data={data} />;
+}
+
+function MaintenancesLoaded({ data }: { data: MaintenancesData }) {
   const store = useMaintenancesStore(data.maintenances);
   const maintenances = useMaintenancesInScope(store.maintenances);
   const kpis = useMaintenancesKpis(maintenances, data.asOf, data.newHistory);
@@ -52,7 +73,7 @@ export function Maintenances() {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Maintenances</h1>
         <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Suivez les demandes d&apos;intervention sur vos biens, de la création à la résolution, avec leur photo et leur catégorie.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

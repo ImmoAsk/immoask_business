@@ -43,6 +43,11 @@ const normalize = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+/** True for every kind of tenant role ("Locataire", "Locataire …"). Tenants may not use ImmoAsk Business. */
+export function isLocataireRole(role: ScopedUser["role"] | undefined): boolean {
+  return normalize(role?.name ?? "").includes("locataire");
+}
+
 /** Which id the user's role filters on, or null for the super admin (no user filter at all). */
 export function userIdFieldOf(user: ScopedUser): UserIdField | null {
   if (isSuperAdminRole(user.role?.id)) return null;

@@ -1,4 +1,5 @@
 import type { AuthUser } from "@/features/auth/types";
+import { isLocataireRole } from "@/lib/api/shared/roles";
 
 /**
  * Browser-side session persistence.
@@ -38,14 +39,15 @@ export function saveSession(session: StoredSession, { remember }: { remember: bo
 // Last parsed value, so repeated reads of the same stored string return the same object (useSyncExternalStore needs it).
 let cache: { raw: string; session: StoredSession } | null = null;
 
-/** Returns the stored session if one exists and has not expired (an expired one is removed). */
+/** Returns the stored session if one exists, has not expired and is not a tenant's (otherwise it is removed). */
 export function getSession(): StoredSession | null {
   for (const storage of storages()) {
     const raw = storage.getItem(SESSION_KEY);
     if (!raw) continue;
     try {
       const session = cache?.raw === raw ? cache.session : (JSON.parse(raw) as StoredSession);
-      if (session.expiresAt !== null && Date.now() >= session.expiresAt) {
+      const expired = session.expiresAt !== null && Date.now() >= session.expiresAt;
+      if (expired || isLocataireRole(session.user.role)) {
         storage.removeItem(SESSION_KEY);
         return null;
       }

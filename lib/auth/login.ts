@@ -1,6 +1,7 @@
 import type { AuthUser, LoginCredentials, LoginResult } from "@/features/auth/types";
 import { loginAccount, logoutAccount, type LoginUser } from "@/lib/api/accounts/accounts.services";
 import { GraphQLRequestError } from "@/lib/api/graphql_client";
+import { isLocataireRole } from "@/lib/api/shared/roles";
 import { clearSession, saveSession } from "./session";
 
 function toAuthUser(user: LoginUser): AuthUser {
@@ -16,6 +17,7 @@ function toAuthUser(user: LoginUser): AuthUser {
 
 /**
  * Email + password sign-in against the backend.
+ * Tenants ("Locataire") are refused even with valid credentials.
  * On success the tokens and user are saved in the browser (see `./session`) until logout or expiry.
  */
 export async function loginWithPassword({ email, password, remember }: LoginCredentials): Promise<LoginResult> {
@@ -24,6 +26,12 @@ export async function loginWithPassword({ email, password, remember }: LoginCred
     if (!payload.access_token) return { ok: false, error: "invalid_credentials" };
 
     const user = toAuthUser(payload.user);
+    if (isLocataireRole(user.role)) {
+      // Nothing is saved in the browser; the token just issued is revoked (best effort).
+      void logoutAccount({ token: payload.access_token }).catch(() => {});
+      return { ok: false, error: "forbidden_role" };
+    }
+
     saveSession(
       {
         accessToken: payload.access_token,

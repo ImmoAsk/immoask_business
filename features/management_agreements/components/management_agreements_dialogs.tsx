@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { focusRing } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/utils/dates";
@@ -78,9 +79,16 @@ export function AssignBienDialog({ agreement, available, isLoadingAvailable = fa
       </DialogHeader>
       <fieldset className="mt-5 flex max-h-80 flex-col gap-2 overflow-y-auto">
         <legend className={cn(fieldLabel, "mb-2")}>Biens disponibles, non affectés</legend>
-        {available.length === 0 ? (
+        {isLoadingAvailable ? (
+          <div role="status" className="flex flex-col gap-2">
+            <span className="sr-only">Chargement des biens…</span>
+            {[0, 1, 2].map((index) => (
+              <Skeleton key={index} className="h-16 w-full rounded-xl!" />
+            ))}
+          </div>
+        ) : available.length === 0 ? (
           <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">
-            {isLoadingAvailable ? "Chargement des biens…" : "Tous les biens sont déjà affectés à un contrat."}
+            Tous les biens sont déjà affectés à un contrat.
           </p>
         ) : (
           available.map((item) => (

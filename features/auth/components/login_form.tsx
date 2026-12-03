@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type InputHTMLAttributes } from "react";
+import { useId, useLayoutEffect, useState, type InputHTMLAttributes } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,14 +19,16 @@ export type LoginFormProps = UseLoginFormOptions & {
 export function LoginForm({ redirectTo, demoHint }: LoginFormProps) {
   const { values, setField, fieldErrors, formError, status, onSubmit } = useLoginForm({ redirectTo });
   const [showPassword, setShowPassword] = useState(false);
+  // Hide the password again when the page is left (its state is preserved by Next.js).
+  useLayoutEffect(() => () => setShowPassword(false), []);
   const id = useId();
   const busy = status !== "idle";
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-busy={busy}>
       {formError ? (
-        <Alert variant="danger">
-          <AlertDescription>{formError}</AlertDescription>
+        <Alert variant={formError.variant}>
+          <AlertDescription>{formError.message}</AlertDescription>
         </Alert>
       ) : null}
 

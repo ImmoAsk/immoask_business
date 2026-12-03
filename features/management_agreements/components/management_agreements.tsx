@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { terminationEffectiveDate } from "../hooks/management_agreements_money";
@@ -18,15 +19,21 @@ import { ManagementAgreementsTable } from "./management_agreements_table";
 
 const DETAIL_ID = "management-agreement-detail";
 
+const DESCRIPTION =
+  "Suivez les mandats confiés à l'agence, la rémunération du gestionnaire et les biens affectés à chaque propriétaire.";
+
 /** "Contrats de gestion": mandates signed with owners, their remuneration and properties. */
 export function ManagementAgreements() {
   const { data, isLoading, error, isLoadingAvailable } = useManagementAgreementsData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Contrats de gestion" description={DESCRIPTION} label="Chargement des contrats…" detail />;
+  }
   if (!data) {
     return (
       <div className="mx-auto max-w-[1400px]">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Contrats de gestion</h1>
         <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
-          {isLoading ? "Chargement des contrats…" : `Contrats indisponibles${error ? ` : ${error}` : ""}`}
+          {`Contrats indisponibles${error ? ` : ${error}` : ""}`}
         </p>
       </div>
     );
@@ -68,7 +75,7 @@ function ManagementAgreementsLoaded({ data, isLoadingAvailable }: { data: Manage
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Contrats de gestion</h1>
         <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Suivez les mandats confiés à l&apos;agence, la rémunération du gestionnaire et les biens affectés à chaque propriétaire.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

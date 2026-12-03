@@ -52,6 +52,9 @@ export type { SeparatorProps } from "@/components/ui/separator";
 
 export { Skeleton } from "@/components/ui/skeleton";
 
+export { KpiGridSkeleton, ListPageSkeleton, PanelSkeleton, RowsPanelSkeleton } from "@/components/ui/page_skeleton";
+export type { ListPageSkeletonProps } from "@/components/ui/page_skeleton";
+
 export { Switch } from "@/components/ui/switch";
 export type { SwitchProps } from "@/components/ui/switch";
 

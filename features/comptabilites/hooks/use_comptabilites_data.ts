@@ -1,17 +1,29 @@
 "use client";
 
-import { mockComptabilites } from "@/mocks/comptabilites";
+import { useUserResource } from "@/features/workspace/hooks/use_user_resource";
+import { todayIso } from "@/features/workspace/hooks/workspace_periods";
+import { getMouvementsComptablesForUser } from "@/lib/api/comptabilites/comptabilites.services";
+import { getManagementAgreementsForUser } from "@/lib/api/management_agreements/management_agreements.services";
+import type { ScopedUser } from "@/lib/api/shared/roles";
 import type { ComptabilitesData } from "../types";
+import { toComptabilitesData } from "./comptabilites_mapper";
 
 export type UseComptabilitesDataResult = {
-  data: ComptabilitesData;
+  data: ComptabilitesData | null;
   isLoading: boolean;
+  error: string | null;
 };
 
-/**
- * Bookkeeping of the month in progress, plus closed months.
- * Serves mock data for now; swap the body for lib/api/comptabilite once the API exists.
- */
+/** The user's accounting entries; the management agreements tell whose books carry an entry without a lease. */
+async function loadComptabilites(user: ScopedUser): Promise<ComptabilitesData> {
+  const [mouvements, agreements] = await Promise.all([
+    getMouvementsComptablesForUser(user),
+    getManagementAgreementsForUser(user),
+  ]);
+  return toComptabilitesData(mouvements, agreements, todayIso());
+}
+
+/** Accounting entries of the signed-in user (super admin: all; owner: their own). */
 export function useComptabilitesData(): UseComptabilitesDataResult {
-  return { data: mockComptabilites, isLoading: false };
+  return useUserResource(loadComptabilites);
 }

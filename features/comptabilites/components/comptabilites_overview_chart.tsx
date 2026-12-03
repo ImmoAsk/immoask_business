@@ -153,7 +153,7 @@ export function ComptabilitesOverviewChart({ series, className }: ComptabilitesO
             >
               <p className="font-bold text-zinc-950 tabular-nums dark:text-zinc-50">{formatAmount(active.balance)} FCFA</p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Solde {active.current ? "ce mois" : monthLong(active.month)}
+                Solde {active.current ? "du mois" : monthLong(active.month)}
               </p>
               <dl className="mt-1.5 grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-xs">
                 {(["recette", "depense"] as const).map((flow) => (

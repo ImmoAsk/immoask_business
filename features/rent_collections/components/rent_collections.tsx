@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { ExportActions } from "@/components/ui/export_actions";
 import { useRentCollectionsData } from "../hooks/use_rent_collections_data";
@@ -16,15 +17,20 @@ import { rentCollectionsExportTable, RentCollectionsTable } from "./rent_collect
 
 const DETAIL_ID = "rent-collection-detail";
 
+const DESCRIPTION = "Loyers, charges et cautions reçus, quittance par quittance.";
+
 /** Rent collections page: KPIs, search & filters, the payments table and the selected payment's breakdown. */
 export function RentCollections() {
   const { data, isLoading, error } = useRentCollectionsData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Encaissements" description={DESCRIPTION} label="Chargement des encaissements…" wideFirstKpi detail />;
+  }
   if (!data) {
     return (
       <div className="mx-auto max-w-[1400px]">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Encaissements</h1>
         <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
-          {isLoading ? "Chargement des encaissements…" : `Encaissements indisponibles${error ? ` : ${error}` : ""}`}
+          {`Encaissements indisponibles${error ? ` : ${error}` : ""}`}
         </p>
       </div>
     );
@@ -51,7 +57,7 @@ function RentCollectionsLoaded({ data }: { data: RentCollectionsData }) {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Encaissements</h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Loyers, charges et cautions reçus, quittance par quittance.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

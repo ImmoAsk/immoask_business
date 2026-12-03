@@ -1,32 +1,25 @@
-import type {
-  ComptabiliteContractLedger,
-  ComptabiliteContractMonth,
-  ComptabiliteLedger,
-  ComptabiliteMonthTotals,
-  ComptabiliteOperation,
-} from "./comptabilite_operation";
+import type { ComptabiliteDeposit, ComptabiliteMonthTotals, ComptabiliteOperation } from "./comptabilite_operation";
 
 export type * from "./comptabilite_filters";
 export type * from "./comptabilite_kpi";
 export type * from "./comptabilite_operation";
 
-/** Everything the accounting page loads: every management contract's books. */
+/** Everything the accounting page loads: every month of every management contract's books. */
 export type ComptabilitesData = {
-  /** Today, ISO "YYYY-MM-DD"; its month is the month in progress. */
+  /** Today, ISO "YYYY-MM-DD". */
   asOf: string;
-  /** Operations of the month in progress. */
   operations: ComptabiliteOperation[];
-  /** Closed months, per management contract. */
-  history: ComptabiliteContractMonth[];
-  /** Balance sheet, per management contract. */
-  ledgers: ComptabiliteContractLedger[];
+  deposits: ComptabiliteDeposit[];
 };
 
-/** The books the page shows: one contract's, or every contract's added up. */
+/** The books the page shows: one month, for one contract or every contract added up. */
 export type ComptabilitesBooks = {
+  /** Today, or the last day of a past month. */
   asOf: string;
+  /** Operations of the month. */
   operations: ComptabiliteOperation[];
-  /** Closed months, oldest first. */
+  /** Bank deposits of the month, FCFA. */
+  deposits: number;
+  /** Previous months, oldest first. */
   history: ComptabiliteMonthTotals[];
-  ledger: ComptabiliteLedger;
 };

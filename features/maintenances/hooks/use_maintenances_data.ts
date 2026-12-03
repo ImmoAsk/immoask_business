@@ -1,14 +1,29 @@
 "use client";
 
-import { mockMaintenances } from "@/mocks/maintenances";
+import { useUserResource } from "@/features/workspace/hooks/use_user_resource";
+import { todayIso } from "@/features/workspace/hooks/workspace_periods";
+import { getMaintenancesForUser } from "@/lib/api/maintenances/maintenances.services";
+import { getManagementAgreementsForUser } from "@/lib/api/management_agreements/management_agreements.services";
+import type { ScopedUser } from "@/lib/api/shared/roles";
 import type { MaintenancesData } from "../types";
+import { toMaintenancesData } from "./maintenances_mapper";
 
-export type UseMaintenancesDataResult = { data: MaintenancesData; isLoading: boolean };
+export type UseMaintenancesDataResult = {
+  data: MaintenancesData | null;
+  isLoading: boolean;
+  error: string | null;
+};
 
-/**
- * Repair requests on managed properties.
- * Serves mock data for now; swap the body for lib/api/maintenances once the API exists.
- */
+/** The user's maintenance requests, with each property's management agreement (for the header's contract filter). */
+async function loadMaintenances(user: ScopedUser): Promise<MaintenancesData> {
+  const [maintenances, agreements] = await Promise.all([
+    getMaintenancesForUser(user),
+    getManagementAgreementsForUser(user),
+  ]);
+  return toMaintenancesData(maintenances, agreements, todayIso());
+}
+
+/** Maintenance requests of the signed-in user (super admin: all; owner: their properties'). */
 export function useMaintenancesData(): UseMaintenancesDataResult {
-  return { data: mockMaintenances, isLoading: false };
+  return useUserResource(loadMaintenances);
 }

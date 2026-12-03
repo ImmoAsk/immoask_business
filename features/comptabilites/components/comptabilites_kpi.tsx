@@ -11,38 +11,13 @@ const card = cn(comptabilitesPanel, "relative flex min-w-0 flex-col gap-4 overfl
 export type ComptabilitesKpiProps = { kpis: ComptabiliteKpis };
 
 export function ComptabilitesKpi({ kpis }: ComptabilitesKpiProps) {
-  const { income, expenses, balance, ledger } = kpis;
+  const { income, expenses, balance, deposits } = kpis;
   return (
     <section aria-label="Indicateurs comptables" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       <TrendCard title="Revenus locatifs" icon="trendUp" tile="bg-brand-600 text-white dark:bg-brand-500" trend={income} goodWhenUp line="text-chart-income" />
       <TrendCard title="Dépenses" icon="wallet" tile="bg-brand-100 text-brand-800 dark:bg-brand-800/60 dark:text-brand-100" trend={expenses} goodWhenUp={false} line="text-chart-expense" />
       <TrendCard title="Solde du mois" icon="bank" tile="bg-brand-900 text-white dark:bg-brand-300 dark:text-brand-950" trend={balance} goodWhenUp line="text-brand-500" />
-
-      <article className={cn(card, ledger.balanced && "bg-linear-to-br from-white to-brand-50/80 dark:from-zinc-950 dark:to-brand-950/60")}>
-        <Heading icon={ledger.balanced ? "checkCircle" : "alert"} tile={ledger.balanced ? "bg-brand-600 text-white dark:bg-brand-500" : "bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-300"}>
-          Équilibre comptable
-        </Heading>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-2xl leading-tight font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-              {ledger.balanced ? "Actifs = Passifs" : "Écart détecté"}
-            </p>
-            <p className="mt-1 text-sm font-medium text-zinc-600 tabular-nums dark:text-zinc-300">
-              {ledger.balanced
-                ? `${formatAmount(ledger.assets)} FCFA`
-                : `${formatAmount(Math.abs(ledger.assets - ledger.liabilities))} FCFA à justifier`}
-            </p>
-          </div>
-          {ledger.balanced ? (
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-4 ring-brand-50/60 dark:bg-brand-900/60 dark:text-brand-100 dark:ring-brand-900/30">
-              <Icon name="checkCircle" className="size-6" strokeWidth={2} />
-            </span>
-          ) : null}
-        </div>
-        <p className="mt-auto text-xs text-zinc-500 dark:text-zinc-400">
-          Actifs {formatAmount(ledger.assets)} · Passifs {formatAmount(ledger.liabilities)}
-        </p>
-      </article>
+      <TrendCard title="Dépôts à la banque" icon="cash" tile="bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/60 dark:text-brand-100 dark:ring-brand-700" trend={deposits} goodWhenUp line="text-brand-500" />
     </section>
   );
 }
@@ -92,7 +67,7 @@ function TrendCard({
                 {up ? "+" : "−"}
                 {Math.abs(delta).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %
               </span>
-              <span className="whitespace-nowrap">vs mois dernier</span>
+              <span className="whitespace-nowrap">vs mois précédent</span>
             </p>
           ) : null}
         </div>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { loginWithPassword } from "@/lib/auth/login";
 import { DEFAULT_AFTER_LOGIN, returnPathFromLocation } from "@/lib/auth/redirect";
 import { getSession } from "@/lib/auth/session";
-import type { LoginCredentials, LoginField, LoginFieldErrors, LoginStatus } from "../types";
+import type { LoginCredentials, LoginError, LoginField, LoginFieldErrors, LoginStatus } from "../types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,28 +17,42 @@ export function validateLogin({ email, password }: Pick<LoginCredentials, "email
   return errors;
 }
 
-const errorMessages = {
+const errorMessages: Record<LoginError, string> = {
   invalid_credentials: "E-mail ou mot de passe incorrect.",
+  forbidden_role: "Vous n'avez pas le droit d'acceder ImmoAsk Business",
   network: "Connexion impossible pour le moment. Vérifiez votre réseau puis réessayez.",
-} as const;
+};
 
 export type UseLoginFormOptions = {
   /** Where to go after a successful sign-in, unless the URL has a valid `?next=` back-office page. */
   redirectTo?: string;
 };
 
+const EMPTY_VALUES: LoginCredentials = { email: "", password: "", remember: true };
+
 /** State, validation and submission for the email/password sign-in form. */
 export function useLoginForm({ redirectTo = DEFAULT_AFTER_LOGIN }: UseLoginFormOptions = {}) {
   const router = useRouter();
-  const [values, setValues] = useState<LoginCredentials>({ email: "", password: "", remember: true });
+  const [values, setValues] = useState<LoginCredentials>(EMPTY_VALUES);
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<LoginError | null>(null);
   const [status, setStatus] = useState<LoginStatus>("idle");
 
   // A valid session is already stored in this browser: skip the form.
   useEffect(() => {
     if (getSession()) router.replace(returnPathFromLocation(redirectTo));
   }, [router, redirectTo]);
+
+  // Next.js hides this page after sign-in instead of unmounting it. Without this reset, the form would come back
+  // after logout still locked on "Redirection…", with the password filled in.
+  useLayoutEffect(() => {
+    return () => {
+      setValues(EMPTY_VALUES);
+      setFieldErrors({});
+      setFormError(null);
+      setStatus("idle");
+    };
+  }, []);
 
   function setField<K extends keyof LoginCredentials>(field: K, value: LoginCredentials[K]) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -70,12 +84,21 @@ export function useLoginForm({ redirectTo = DEFAULT_AFTER_LOGIN }: UseLoginFormO
         router.replace(returnPathFromLocation(redirectTo));
         return;
       }
-      setFormError(errorMessages[result.error]);
+      setFormError(result.error);
     } catch {
-      setFormError(errorMessages.network);
+      setFormError("network");
     }
     setStatus("idle");
   }
 
-  return { values, setField, fieldErrors, formError, status, onSubmit };
+  return {
+    values,
+    setField,
+    fieldErrors,
+    formError: formError
+      ? { message: errorMessages[formError], variant: formError === "forbidden_role" ? ("warning" as const) : ("danger" as const) }
+      : null,
+    status,
+    onSubmit,
+  };
 }

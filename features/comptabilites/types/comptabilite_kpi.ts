@@ -13,7 +13,8 @@ export type ComptabiliteKpis = {
   income: ComptabiliteTrend;
   expenses: ComptabiliteTrend;
   balance: ComptabiliteTrend;
-  ledger: { assets: number; liabilities: number; balanced: boolean };
+  /** Collected money moved to the bank. */
+  deposits: ComptabiliteTrend;
 };
 
 /** One month in the overview chart. */
@@ -22,7 +23,7 @@ export type ComptabiliteMonthPoint = {
   income: number;
   expenses: number;
   balance: number;
-  /** The month in progress. */
+  /** The month shown on the page. */
   current: boolean;
 };
 

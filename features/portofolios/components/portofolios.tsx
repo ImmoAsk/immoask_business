@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
@@ -18,6 +19,8 @@ import { PortofoliosTableau } from "./portofolios_tableau";
 import { portofolioPanel } from "./portofolios_styles";
 
 const EMPTY: PortofolioData = { biens: [], revenueHistory: [] };
+
+const DESCRIPTION = "Vos biens, leur occupation et leurs loyers en un coup d'œil.";
 
 /** Portfolio page: KPIs, search & filters, then a table or a list beside a map. */
 export function Portofolios() {
@@ -38,17 +41,21 @@ export function Portofolios() {
     total: list.results.length,
   };
 
+  if (isLoading) {
+    return <ListPageSkeleton title="Portofolio" description={DESCRIPTION} label="Chargement des biens…" />;
+  }
+
   return (
     <div className="mx-auto flex max-w-[1400px] flex-col gap-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Portofolio</h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Vos biens, leur occupation et leurs loyers en un coup d&apos;œil.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
         {data ? null : (
           <p role="status" className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            {isLoading ? "Chargement des biens…" : `Biens indisponibles${error ? ` : ${error}` : ""}`}
+            {`Biens indisponibles${error ? ` : ${error}` : ""}`}
           </p>
         )}
       </header>

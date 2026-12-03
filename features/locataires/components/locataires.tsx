@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
@@ -19,15 +20,20 @@ import { LocatairesSearch } from "./locataires_search";
 import { locatairesPanel } from "./locataires_styles";
 import { LocatairesTable } from "./locataires_table";
 
+const DESCRIPTION = "Suivez et gérez facilement tous vos locataires.";
+
 /** Tenants page: KPIs, search & filters, then a table or a list beside a map. */
 export function Locataires() {
   const { data, isLoading, error } = useLocatairesData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Locataires" description={DESCRIPTION} label="Chargement des locataires…" />;
+  }
   if (!data) {
     return (
       <div className="mx-auto max-w-[1400px]">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Locataires</h1>
         <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
-          {isLoading ? "Chargement des locataires…" : `Locataires indisponibles${error ? ` : ${error}` : ""}`}
+          {`Locataires indisponibles${error ? ` : ${error}` : ""}`}
         </p>
       </div>
     );
@@ -61,7 +67,7 @@ function LocatairesLoaded({ data }: { data: LocatairesData }) {
     <div className="mx-auto flex max-w-[1400px] flex-col gap-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Locataires</h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Suivez et gérez facilement tous vos locataires.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{DESCRIPTION}</p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>
 

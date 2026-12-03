@@ -25,8 +25,11 @@ export type AuthUser = {
   role: AuthRole | null;
 };
 
+/** `forbidden_role`: valid credentials, but the account's role may not use this app. */
+export type LoginError = "invalid_credentials" | "forbidden_role" | "network";
+
 export type LoginResult =
   | { ok: true; user: AuthUser }
-  | { ok: false; error: "invalid_credentials" | "network" };
+  | { ok: false; error: LoginError };
 
 export type LoginStatus = "idle" | "submitting" | "success";
