@@ -6,7 +6,7 @@ import { usedAmount } from "./cautions_balance";
 
 /**
  * Deposits and their movements.
- * Kept in memory for now: wire `reconstitute` to lib/api/cautions once the API exists.
+ * The backend records no withdrawal from a deposit yet: `reconstitute` is kept in memory only.
  */
 export function useCautionsStore(initial: Caution[]) {
   const [cautions, setCautions] = useState(initial);

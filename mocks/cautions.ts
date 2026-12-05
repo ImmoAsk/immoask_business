@@ -32,7 +32,7 @@ const rows: Row[] = [
 const cautions: Caution[] = rows.map(([reference, tenant, property, monthlyRent, mode, months, amount, depositedAt, withdrawals], index) => ({
   id: `ct_${101 + index}`,
   reference: `CT-2026-${String(101 + index).padStart(4, "0")}`,
-  agreement: { reference, tenant, property, monthlyRent },
+  agreement: { reference, management: "", tenant, property, monthlyRent },
   mode,
   months,
   amount,

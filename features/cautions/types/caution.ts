@@ -19,11 +19,13 @@ export type CautionMovement = {
 /** A tenant's security deposit held by the agency ("coffre"). */
 export type Caution = {
   id: string;
-  /** "CT-2026-0101" */
+  /** "CT-0013" */
   reference: string;
   agreement: {
-    /** Lease reference, "CL-2026-0001". */
+    /** Lease reference, "CL-0001". */
     reference: string;
+    /** Management agreement reference, "" without one. */
+    management: string;
     tenant: string;
     property: string;
     /** FCFA per month. */

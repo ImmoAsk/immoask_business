@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { usedAmount } from "../hooks/cautions_balance";
@@ -9,7 +10,7 @@ import { useCautionsList } from "../hooks/use_cautions_list";
 import { useCautionsInScope } from "../hooks/use_cautions_scope";
 import { useCautionsSelection } from "../hooks/use_cautions_selection";
 import { useCautionsStore } from "../hooks/use_cautions_store";
-import type { Caution } from "../types";
+import type { Caution, CautionsData } from "../types";
 import { CautionsDetail } from "./cautions_detail";
 import { CautionsFilters } from "./cautions_filters";
 import { CautionsKpi } from "./cautions_kpi";
@@ -18,9 +19,29 @@ import { CautionsTable } from "./cautions_table";
 
 const DETAIL_ID = "caution-detail";
 
+const DESCRIPTION =
+  "Suivez le coffre de chaque locataire : la caution déposée, ce qui a servi à payer des loyers et ce qui reste à reconstituer.";
+
 /** "Cautions": tenants' security deposits held by the agency, and what was taken from them. */
 export function Cautions() {
-  const { data } = useCautionsData();
+  const { data, isLoading, error } = useCautionsData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Cautions" description={DESCRIPTION} label="Chargement des cautions…" detail />;
+  }
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Cautions</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {`Cautions indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <CautionsLoaded data={data} />;
+}
+
+function CautionsLoaded({ data }: { data: CautionsData }) {
   const store = useCautionsStore(data.cautions);
   const cautions = useCautionsInScope(store.cautions);
   const kpis = useCautionsKpis(cautions, data.heldHistory);
@@ -52,9 +73,7 @@ export function Cautions() {
     <div className="mx-auto flex max-w-[1400px] flex-col gap-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Cautions</h1>
-        <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Suivez le coffre de chaque locataire : la caution déposée, ce qui a servi à payer des loyers et ce qui reste à reconstituer.
-        </p>
+        <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">{DESCRIPTION}</p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>
 
