@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/utils/dates";
 import type { ExportTable } from "@/lib/utils/export";
 import { formatAmount } from "@/lib/utils/format";
-import { fileExtension, fileSize, METHOD_LABELS, TYPE_LABELS } from "../hooks/versements_labels";
+import { fileExtension, METHOD_LABELS, TYPE_LABELS } from "../hooks/versements_labels";
 import type { Versement, VersementMethod, VersementType } from "../types";
 import { fileTiles, methodIcons, typeStyles } from "./versements_styles";
 
@@ -52,14 +52,12 @@ export function FileTile({ name, large, className }: { name: string; large?: boo
 }
 
 export function Attachment({ versement, className }: { versement: Versement; className?: string }) {
+  if (!versement.attachment) return <span className={cn("text-zinc-400", className)}>—</span>;
   return (
     <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <FileTile name={versement.attachment.name} />
-      <span className="min-w-0">
-        <span className="block truncate text-[13px] font-semibold text-zinc-900 dark:text-zinc-100" title={versement.attachment.name}>
-          {versement.attachment.name}
-        </span>
-        <span className="block text-xs text-zinc-500 dark:text-zinc-400">{fileSize(versement.attachment.size)}</span>
+      <span className="min-w-0 truncate text-[13px] font-semibold text-zinc-900 dark:text-zinc-100" title={versement.attachment.name}>
+        {versement.attachment.name}
       </span>
     </span>
   );
@@ -97,7 +95,7 @@ export function versementsExportTable(versements: Versement[]): ExportTable {
       versement.account,
       versement.transactionRef,
       formatShortDate(versement.date),
-      versement.attachment.name,
+      versement.attachment?.name ?? "",
     ]),
   };
 }
@@ -114,10 +112,10 @@ export function versementReceipt(versement: Versement): ExportTable {
       ["Propriétaire", versement.management.owner],
       ["Gestionnaire", versement.management.manager],
       ["Date du dépôt", formatShortDate(versement.date)],
-      ["Moyen de versement", `${METHOD_LABELS[versement.method]} · ${versement.account}`],
+      ["Moyen de versement", [METHOD_LABELS[versement.method], versement.account].filter(Boolean).join(" · ")],
       ["Référence de transaction", versement.transactionRef],
-      ["Pièce jointe", versement.attachment.name],
+      ["Pièce jointe", versement.attachment?.name ?? "—"],
     ],
-    footer: "Reçu généré par ImmoAsk Business ; le justificatif joint fait foi.",
+    footer: versement.attachment ? "Reçu généré par ImmoAsk Business ; le justificatif joint fait foi." : "Reçu généré par ImmoAsk Business.",
   };
 }

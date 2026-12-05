@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { useVersementsData } from "../hooks/use_versements_data";
@@ -7,7 +8,7 @@ import { useVersementsKpis } from "../hooks/use_versements_kpis";
 import { useVersementsList } from "../hooks/use_versements_list";
 import { useVersementsInScope } from "../hooks/use_versements_scope";
 import { useVersementsSelection } from "../hooks/use_versements_selection";
-import type { Versement } from "../types";
+import type { Versement, VersementsData } from "../types";
 import { VersementsDetail } from "./versements_detail";
 import { VersementsFilters } from "./versements_filters";
 import { VersementsKpi } from "./versements_kpi";
@@ -15,9 +16,29 @@ import { VersementsTable } from "./versements_table";
 
 const DETAIL_ID = "versement-detail";
 
+const DESCRIPTION =
+  "Suivez les sommes reversées par le gestionnaire sur chaque contrat de gestion : loyers, cautions et services, avec leur justificatif.";
+
 /** "Versements": sums paid out by the manager on each management contract, with their proof. */
 export function Versements() {
-  const { data } = useVersementsData();
+  const { data, isLoading, error } = useVersementsData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Versements" description={DESCRIPTION} label="Chargement des versements…" detail />;
+  }
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Versements</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {`Versements indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <VersementsLoaded data={data} />;
+}
+
+function VersementsLoaded({ data }: { data: VersementsData }) {
   const versements = useVersementsInScope(data.versements);
   const kpis = useVersementsKpis(versements, data.asOf, data.history);
   const list = useVersementsList(versements, data.asOf);
@@ -49,7 +70,7 @@ export function Versements() {
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Versements</h1>
         <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Suivez les sommes reversées par le gestionnaire sur chaque contrat de gestion : loyers, cautions et services, avec leur justificatif.
+          {DESCRIPTION}
         </p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>

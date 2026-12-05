@@ -28,3 +28,25 @@ export type DepotBancaireResponse = {
   message: string;
   depotBancaire: Depot_bancaire | null;
 };
+
+// ─── Query results ─────────────────────────────────────────────────────────
+
+/** A management agreement and its payouts, as GET_VERSEMENTS_BY_USER_QUERY selects them. */
+export type VersementsContratItem = Pick<
+  Contrat_gestion,
+  "id" | "numero_contrat" | "compte_bancaire_iban" | "observation"
+> & {
+  gestionnaire: Pick<User, "id" | "name"> | null;
+  proprietaire: Pick<User, "id" | "name"> | null;
+  depots_bancaires: Pick<
+    Depot_bancaire,
+    | "id"
+    | "montant"
+    | "devise"
+    | "date_depot"
+    | "moyen_depot"
+    | "type_depot"
+    | "reference_transaction"
+    | "piece_jointe"
+  >[];
+};

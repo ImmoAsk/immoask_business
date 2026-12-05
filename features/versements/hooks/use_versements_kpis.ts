@@ -16,7 +16,7 @@ export function computeVersementsKpis(versements: Versement[], asOf: string, his
       fcfa: sum("FCFA"),
       others: (["EUR", "USD"] as const).map((currency) => ({ currency, amount: sum(currency) })).filter((entry) => entry.amount > 0),
     },
-    transfers: { count: transfers, mobileMoney: total - transfers, percent: share(transfers) },
+    transfers: { count: transfers, mobileMoney: versements.filter((versement) => versement.method === "mobile_money").length, percent: share(transfers) },
     byType: VERSEMENT_TYPES.map((type) => {
       const count = versements.filter((versement) => versement.type === type).length;
       return { type, count, percent: share(count) };

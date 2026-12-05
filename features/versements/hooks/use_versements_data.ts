@@ -1,14 +1,23 @@
 "use client";
 
-import { mockVersements } from "@/mocks/versements";
+import { useUserResource } from "@/features/workspace/hooks/use_user_resource";
+import { todayIso } from "@/features/workspace/hooks/workspace_periods";
+import type { ScopedUser } from "@/lib/api/shared/roles";
+import { getVersementsForUser } from "@/lib/api/versements/versements.services";
 import type { VersementsData } from "../types";
+import { toVersementsData } from "./versements_mapper";
 
-export type UseVersementsDataResult = { data: VersementsData; isLoading: boolean };
+export type UseVersementsDataResult = {
+  data: VersementsData | null;
+  isLoading: boolean;
+  error: string | null;
+};
 
-/**
- * Payouts made on management contracts.
- * Serves mock data for now; swap the body for lib/api/versements once the API exists.
- */
+async function loadVersements(user: ScopedUser): Promise<VersementsData> {
+  return toVersementsData(await getVersementsForUser(user), todayIso());
+}
+
+/** Payouts on the signed-in user's agreements (super admin: all; manager and owner: theirs). */
 export function useVersementsData(): UseVersementsDataResult {
-  return { data: mockVersements, isLoading: false };
+  return useUserResource(loadVersements);
 }

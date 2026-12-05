@@ -11,6 +11,7 @@ const TABS: { value: VersementTab; label: string }[] = [
   { value: "loyer", label: "Loyers" },
   { value: "caution", label: "Cautions" },
   { value: "service", label: "Services" },
+  { value: "autre", label: "Autres" },
 ];
 
 /** Lowercase, accent-free text. */

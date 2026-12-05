@@ -18,9 +18,10 @@ export const typeStyles: Record<VersementType, { badge: string; bar: string }> =
     badge: "bg-white text-brand-800 ring-1 ring-inset ring-brand-200 dark:bg-zinc-950 dark:text-brand-100 dark:ring-brand-700",
     bar: "bg-brand-300 dark:bg-brand-700",
   },
+  autre: { badge: "bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200", bar: "bg-zinc-400 dark:bg-zinc-500" },
 };
 
-export const methodIcons: Record<VersementMethod, IconName> = { virement: "bank", mobile_money: "smartphone" };
+export const methodIcons: Record<VersementMethod, IconName> = { virement: "bank", mobile_money: "smartphone", autre: "wallet" };
 
 /** Attachment tiles: documents darker, pictures lighter. */
 export const fileTiles: Record<string, string> = {

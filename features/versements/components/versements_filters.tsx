@@ -9,6 +9,7 @@ const METHODS: VersementOption<VersementFilters["method"]>[] = [
   { value: "tous", label: "Moyen de versement" },
   { value: "virement", label: "Virement" },
   { value: "mobile_money", label: "Mobile Money" },
+  { value: "autre", label: "Autre moyen" },
 ];
 
 const CURRENCY_CHIPS: VersementOption<VersementFilters["currency"]>[] = [

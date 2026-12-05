@@ -4,10 +4,9 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { focusRing } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
-import { formatShortDate } from "@/lib/utils/dates";
 import { printPdf } from "@/lib/utils/export";
 import { formatAmount } from "@/lib/utils/format";
-import { agoLabel, fileSize, METHOD_LABELS } from "../hooks/versements_labels";
+import { agoLabel, METHOD_LABELS } from "../hooks/versements_labels";
 import type { Versement } from "../types";
 import { FileTile, TypeBadge, versementReceipt } from "./versements_parts";
 import { fieldLabel, versementsPanel } from "./versements_styles";
@@ -54,7 +53,7 @@ export function VersementsDetail({ versement, asOf, onDownload, className }: Ver
           <span className="text-xs font-bold tracking-[0.1em] text-brand-200 tabular-nums">{versement.reference}</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">
             <Icon name="check" className="size-3.5" strokeWidth={3} />
-            Versement reçu
+            Versement enregistré
           </span>
         </div>
         <p className="relative mt-4 text-[13px] font-medium text-brand-100">Montant versé</p>
@@ -92,25 +91,25 @@ export function VersementsDetail({ versement, asOf, onDownload, className }: Ver
 
         <div>
           <p className={cn(fieldLabel, "mb-2.5")}>Pièce jointe</p>
-          <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 dark:border-white/10 dark:bg-white/5">
-            <FileTile name={versement.attachment.name} large />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100" title={versement.attachment.name}>
+          {versement.attachment ? (
+            <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 dark:border-white/10 dark:bg-white/5">
+              <FileTile name={versement.attachment.name} large />
+              <p className="min-w-0 flex-1 truncate text-sm font-bold text-zinc-900 dark:text-zinc-100" title={versement.attachment.name}>
                 {versement.attachment.name}
               </p>
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                {fileSize(versement.attachment.size)} · ajouté le {formatShortDate(versement.date)}
-              </p>
             </div>
-          </div>
+          ) : (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">Aucune pièce jointe</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2.5">
           <button
             type="button"
             onClick={onDownload}
+            disabled={!versement.attachment}
             className={cn(
-              "inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-br from-brand-500 to-brand-700 text-sm font-bold text-white shadow-[0_8px_18px_-6px_rgba(10,116,174,0.6)] hover:from-brand-600 hover:to-brand-800",
+              "inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-br from-brand-500 to-brand-700 text-sm font-bold text-white shadow-[0_8px_18px_-6px_rgba(10,116,174,0.6)] hover:from-brand-600 hover:to-brand-800 disabled:cursor-not-allowed disabled:opacity-45",
               focusRing,
             )}
           >
