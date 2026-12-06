@@ -12,6 +12,9 @@ export type Maintenance = {
   category: MaintenanceCategory;
   /** "Appartement A4 · Résidence Les Palmiers" */
   property: string;
+  /** Owner and manager of the property, when the backend knows them. Phones in the format stored by the backend. */
+  owner?: { name: string; phone?: string };
+  manager?: { name: string; phone?: string };
   /** The property's management agreement; empty reference when it has none. */
   management: { reference: string };
   /** ISO "YYYY-MM-DD". */

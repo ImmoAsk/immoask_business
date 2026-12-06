@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { focusRing } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
+import { formatPhone } from "@/lib/utils/phone";
 import { agoLabel, CATEGORY_LABELS, MAINTENANCE_STEPS, nextStatus } from "../hooks/maintenances_age";
 import type { Maintenance } from "../types";
 import { CategoryTile, StatusBadge } from "./maintenances_parts";
@@ -71,6 +72,8 @@ export function MaintenancesDetail({ maintenance, asOf, onAdvance, onAssign, cla
             <dt className={fieldLabel}>Propriété</dt>
             <dd className="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{maintenance.property}</dd>
           </div>
+          {maintenance.owner ? <Person label="Propriétaire" person={maintenance.owner} /> : null}
+          {maintenance.manager ? <Person label="Gestionnaire" person={maintenance.manager} /> : null}
         </dl>
 
         <div>
@@ -135,5 +138,27 @@ export function MaintenancesDetail({ maintenance, asOf, onAdvance, onAssign, cla
         </div>
       </div>
     </aside>
+  );
+}
+
+/** Owner or manager of the property, with a call link when the phone is known. */
+function Person({ label, person }: { label: string; person: NonNullable<Maintenance["owner"]> }) {
+  return (
+    <div className="min-w-0">
+      <dt className={fieldLabel}>{label}</dt>
+      <dd className="mt-1 truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100" title={person.name}>
+        {person.name}
+      </dd>
+      {person.phone ? (
+        <dd>
+          <a
+            href={`tel:${person.phone}`}
+            className={cn("rounded text-xs text-brand-700 tabular-nums hover:underline dark:text-brand-100", focusRing)}
+          >
+            {formatPhone(person.phone)}
+          </a>
+        </dd>
+      ) : null}
+    </div>
   );
 }

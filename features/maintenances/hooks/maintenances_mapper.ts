@@ -33,6 +33,9 @@ function propertyLabel({ propriete }: MaintenanceItem) {
   return `${capitalize(name)} N°${propriete.nuo}${quartier ? ` · ${quartier}` : ""}`;
 }
 
+const person = (user: MaintenanceItem["proprietaire"]) =>
+  user?.name?.trim() ? { name: user.name.trim(), ...(user.phone?.trim() ? { phone: user.phone.trim() } : {}) } : undefined;
+
 /** A backend request as the maintenances screen shows it; `agreement` is the property's management agreement. */
 export function toMaintenance(item: MaintenanceItem, today: string, agreement?: ManagementAgreementItem): Maintenance {
   return {
@@ -41,6 +44,8 @@ export function toMaintenance(item: MaintenanceItem, today: string, agreement?: 
     description: item.description?.trim() || "Sans description",
     category: toCategory(item.categorie),
     property: propertyLabel(item),
+    owner: person(item.proprietaire),
+    manager: person(item.gestionnaire),
     management: { reference: agreement ? agreementReference(agreement) : "" },
     // The screen needs a date: a request stored without one counts as created today.
     createdAt: item.created_at?.slice(0, 10) || today,

@@ -7,6 +7,10 @@ export type Maintenance = {
   id: ID;
   propriete: Propriete;
   locataire: User;
+  /** Owner of the property. */
+  proprietaire: User | null;
+  /** Manager of the property. */
+  gestionnaire: User | null;
   categorie: string;
   description: string | null;
   created_at: string | null;
@@ -29,6 +33,8 @@ export type MaintenanceItem = Pick<
   Maintenance,
   "id" | "categorie" | "description" | "created_at" | "statut"
 > & {
+  proprietaire: Pick<User, "id" | "name" | "phone"> | null;
+  gestionnaire: Pick<User, "id" | "name" | "phone"> | null;
   propriete: Pick<Propriete, "id" | "titre" | "nuo"> & {
     categorie_propriete: Pick<Categorie_propriete, "id" | "denomination"> | null;
     quartier: Pick<Quartier, "id" | "denomination"> | null;
@@ -40,4 +46,5 @@ export type MaintenancesFilters = {
   statut: number;
   user_id?: number;
   proprietaire_id?: number;
+  gestionnaire_id?: number;
 };

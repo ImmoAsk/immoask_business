@@ -36,7 +36,7 @@ export function useMaintenancesList(maintenances: Maintenance[], asOf: string) {
   // Tab counts follow the search and filters, so each tab says what clicking it shows.
   const base = maintenances.filter((maintenance) => {
     const text = normalize(
-      `${maintenance.reference} ${maintenance.description} ${CATEGORY_LABELS[maintenance.category]} ${maintenance.property}`,
+      `${maintenance.reference} ${maintenance.description} ${CATEGORY_LABELS[maintenance.category]} ${maintenance.property} ${maintenance.owner?.name ?? ""} ${maintenance.manager?.name ?? ""}`,
     );
     return terms.every((term) => text.includes(term)) && matchesFilters(maintenance, filters, asOf);
   });

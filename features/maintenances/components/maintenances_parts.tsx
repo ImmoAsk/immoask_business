@@ -52,12 +52,14 @@ export function StatusBadge({ maintenance, className }: { maintenance: Maintenan
 export function maintenancesExportTable(maintenances: Maintenance[], asOf: string): ExportTable {
   return {
     title: "Maintenances ImmoAsk",
-    header: ["N° maintenance", "Description", "Catégorie", "Propriété", "Date de création", "Ancienneté", "Statut"],
+    header: ["N° maintenance", "Description", "Catégorie", "Propriété", "Propriétaire", "Gestionnaire", "Date de création", "Ancienneté", "Statut"],
     rows: maintenances.map((maintenance) => [
       maintenance.reference,
       maintenance.description,
       CATEGORY_LABELS[maintenance.category],
       maintenance.property,
+      maintenance.owner?.name ?? "",
+      maintenance.manager?.name ?? "",
       formatShortDate(maintenance.createdAt),
       agoLabel(maintenance, asOf),
       maintenanceStatuses[maintenance.status].label,

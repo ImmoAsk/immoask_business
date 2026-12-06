@@ -23,7 +23,7 @@ async function loadMaintenances(user: ScopedUser): Promise<MaintenancesData> {
   return toMaintenancesData(maintenances, agreements, todayIso());
 }
 
-/** Maintenance requests of the signed-in user (super admin: all; owner: their properties'). */
+/** Maintenance requests of the signed-in user (super admin: all; owner and manager: their properties'). */
 export function useMaintenancesData(): UseMaintenancesDataResult {
   return useUserResource(loadMaintenances);
 }

@@ -128,8 +128,9 @@ export function MaintenancesTable({ results, asOf, selectedId, onSelect, selecti
                         >
                           {maintenance.description}
                         </button>
-                        <span className="mt-1 block truncate text-xs text-zinc-500 dark:text-zinc-400" title={maintenance.property}>
+                        <span className="mt-1 block truncate text-xs text-zinc-500 dark:text-zinc-400" title={[maintenance.property, maintenance.owner?.name].filter(Boolean).join(" · ")}>
                           <span className="font-semibold text-brand-700 tabular-nums dark:text-brand-100">{maintenance.reference}</span> · {maintenance.property}
+                          {maintenance.owner ? ` · ${maintenance.owner.name}` : null}
                         </span>
                       </td>
                       <td className="px-3 py-3">
@@ -185,6 +186,7 @@ export function MaintenancesTable({ results, asOf, selectedId, onSelect, selecti
                       <span className="line-clamp-2 leading-snug font-semibold text-zinc-950 dark:text-zinc-50">{maintenance.description}</span>
                       <span className="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
                         <span className="font-semibold text-brand-700 dark:text-brand-100">{maintenance.reference}</span> · {maintenance.property}
+                        {maintenance.owner ? ` · ${maintenance.owner.name}` : null}
                       </span>
                       <span className="mt-1.5 flex min-w-0 items-center gap-2">
                         <StatusBadge maintenance={maintenance} />
