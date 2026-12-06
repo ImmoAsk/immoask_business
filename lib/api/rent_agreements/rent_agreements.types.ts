@@ -20,6 +20,8 @@ export type Contrat = {
   montant_final: number;
   type_contrat: number | null;
   statut: number | null;
+  /** Deposit, in months of rent. */
+  caution: number | null;
 };
 
 // ─── Query results ─────────────────────────────────────────────────────────
@@ -32,7 +34,7 @@ type ContratUser = Pick<User, "id" | "name" | "email" | "phone" | "avatar">;
 /** The fields selected by GET_RENT_AGREEMENTS_BY_USER_QUERY. */
 export type RentAgreementItem = Pick<
   Contrat,
-  "id" | "date_debut" | "date_fin" | "montant_final" | "type_contrat" | "statut"
+  "id" | "date_debut" | "date_fin" | "montant_final" | "type_contrat" | "statut" | "caution"
 > & {
   propriete: Pick<
     Propriete,

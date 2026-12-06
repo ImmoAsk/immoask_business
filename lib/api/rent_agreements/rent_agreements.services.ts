@@ -1,4 +1,4 @@
-import { graphqlRequestAll, type GraphQLRequestOptions } from "../graphql_client";
+import { graphqlRequest, graphqlRequestAll, type GraphQLRequestOptions } from "../graphql_client";
 import {
   definedVariables,
   isSuperAdminRole,
@@ -8,7 +8,8 @@ import {
   type RoleId,
   type ScopedUser,
 } from "../shared/roles";
-import { GET_RENT_AGREEMENTS_BY_USER_QUERY } from "./rent_agreements.queries";
+import { getManagementAgreementsForUser } from "../management_agreements/management_agreements.services";
+import { GET_RENT_AGREEMENTS_BY_USER_QUERY, rentAgreementsOfAgreementsQuery } from "./rent_agreements.queries";
 import {
   CONTRAT_STATUT_VALUES,
   type RentAgreementItem,
@@ -44,19 +45,40 @@ export async function getContratLocationByUser(
     .sort((a, b) => Number(a.id) - Number(b.id));
 }
 
+/** Leases of the given management agreements, running and finished, in one request. */
+async function getRentAgreementsOfAgreements(
+  contratGestionIds: number[],
+  options: GraphQLRequestOptions = {},
+): Promise<RentAgreementItem[]> {
+  if (contratGestionIds.length === 0) return [];
+  const data = await graphqlRequest<Record<string, RentAgreementItem[] | null>>(
+    rentAgreementsOfAgreementsQuery(contratGestionIds, Object.values(CONTRAT_STATUT_VALUES)),
+    undefined,
+    options,
+  );
+  return Object.values(data)
+    .flatMap((list) => list ?? [])
+    .sort((a, b) => Number(a.id) - Number(b.id));
+}
+
 const rentAgreementsCache = memoByKey<RentAgreementItem[]>();
 
 /**
  * The signed-in user's leases, running and finished (statut 1 and 2), shared by every screen.
- * Super admin: every lease. Owner: their leases (proprietaire_id).
- * Other roles get none: this query has no manager / delegate filter, and sending none would list everyone's.
+ * Super admin: every lease. Owner: their leases (`proprietaire_id`). Manager: the leases of the management agreements
+ * they manage (`contrat_gestion_id`), as the query has no manager filter.
+ * Delegate: none, as sending no filter would list everyone's.
  */
 export function getRentAgreementsForUser(
   user: ScopedUser,
 ): Promise<RentAgreementItem[]> {
   return rentAgreementsCache(userCacheKey(user), async () => {
     const field = userIdFieldOf(user);
-    if (field !== null && field !== "proprietaire_id") return [];
+    if (field === "delegue_gestion_id") return [];
+    if (field === "gestionnaire_id") {
+      const agreements = await getManagementAgreementsForUser(user);
+      return getRentAgreementsOfAgreements(agreements.map(({ id }) => Number(id)));
+    }
     return getContratLocationByUser(user.role?.id, field ? { proprietaire_id: Number(user.id) } : {});
   });
 }

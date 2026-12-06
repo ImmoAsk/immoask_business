@@ -6,7 +6,7 @@ export type DashboardRecentEncaissementData = {
   propertyName: string;
   location: string;
   amount: number;
-  /** Payment channel, e.g. "Mixx by Yas", "Virement Ecobank". */
+  /** Payment channel, e.g. "Mixx by Yas", or the period covered ("Période novembre 2026") when it is not recorded. */
   method: string;
   status: DashboardEncaissementStatus;
   receiptUrl?: string;

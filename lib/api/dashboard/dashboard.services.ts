@@ -1,15 +1,25 @@
-import type { DashboardData, DashboardQuery } from "@/features/dashboard/types";
-import { buildMockDashboard } from "@/mocks/dashboard";
+import { getMaintenancesForUser } from "../maintenances/maintenances.services";
+import { getManagementAgreementsForUser } from "../management_agreements/management_agreements.services";
+import { getRentAgreementsForUser } from "../rent_agreements/rent_agreements.services";
+import { getEncaissementsForUser } from "../rent_collections/rent_collections.services";
+import type { ScopedUser } from "../shared/roles";
+import { getVersementsForUser } from "../versements/versements.services";
+import type { DashboardSources } from "./dashboard.types";
 
-/** Base URL of the ImmoAsk API; without it the services answer with mock data. */
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export type * from "./dashboard.types";
 
-/** The dashboard for one management contract (or all of them) and one month. */
-export async function fetchDashboard(query: DashboardQuery, signal?: AbortSignal): Promise<DashboardData> {
-  if (!API_URL) return buildMockDashboard(query);
-  const params = new URLSearchParams({ month: query.month });
-  if (query.contract) params.set("contract", query.contract);
-  const response = await fetch(`${API_URL}/dashboard?${params}`, { signal, credentials: "include" });
-  if (!response.ok) throw new Error(`Tableau de bord indisponible (${response.status})`);
-  return (await response.json()) as DashboardData;
+/**
+ * What the dashboard is computed from, scoped by the signed-in role. Every list is shared with its own screen (same
+ * request, same cache), so opening the dashboard first makes those screens instant, and the other way round.
+ */
+export async function getDashboardSourcesForUser(user: ScopedUser): Promise<DashboardSources> {
+  const [agreements, leases, encaissements, versements, maintenances] = await Promise.all([
+    getManagementAgreementsForUser(user),
+    getRentAgreementsForUser(user),
+    getEncaissementsForUser(user),
+    getVersementsForUser(user),
+    // A maintenance error must not take the whole dashboard down: the reminder then shows nothing.
+    getMaintenancesForUser(user).catch(() => []),
+  ]);
+  return { agreements, leases, encaissements, versements, maintenances };
 }
