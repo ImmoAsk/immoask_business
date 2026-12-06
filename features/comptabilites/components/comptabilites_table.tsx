@@ -60,8 +60,11 @@ export function ComptabilitesTable({ results, pageItems, sort, onSort, paginatio
                     <td className="truncate px-3 py-3.5 text-zinc-900 dark:text-zinc-100" title={operation.description}>
                       {operation.description}
                     </td>
-                    <td className="truncate px-3 py-3.5 text-zinc-700 dark:text-zinc-300" title={operation.bien}>
-                      {operation.bien}
+                    <td className="px-3 py-3.5" title={[operation.bien, operation.owner].filter(Boolean).join(" · ")}>
+                      <span className="block truncate text-zinc-700 dark:text-zinc-300">{operation.bien}</span>
+                      {operation.owner ? (
+                        <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{operation.owner}</span>
+                      ) : null}
                     </td>
                     <td className="truncate px-3 py-3.5 text-zinc-700 dark:text-zinc-300" title={operation.counterparty}>
                       {operation.counterparty ?? <span className="text-zinc-400">—</span>}
@@ -190,7 +193,7 @@ function EmptyState() {
 export function comptabilitesExportTable(operations: ComptabiliteOperation[]): ExportTable {
   return {
     title: "Opérations comptables ImmoAsk",
-    header: ["Référence", "Date", "Sens", "Catégorie", "Description", "Bien concerné", "Locataire / Tiers", "Montant (FCFA)", "Statut"],
+    header: ["Référence", "Date", "Sens", "Catégorie", "Description", "Bien concerné", "Locataire / Tiers", "Propriétaire", "Gestionnaire", "Montant (FCFA)", "Statut"],
     rows: operations.map((operation) => [
       operation.reference,
       formatDateNumeric(operation.date),
@@ -199,6 +202,8 @@ export function comptabilitesExportTable(operations: ComptabiliteOperation[]): E
       operation.description,
       operation.bien,
       operation.counterparty ?? "",
+      operation.owner ?? "",
+      operation.manager ?? "",
       operation.flow === "recette" ? operation.amount : -operation.amount,
       statusStyle(operation.status, operation.flow).label,
     ]),

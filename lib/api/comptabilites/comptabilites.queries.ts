@@ -1,13 +1,14 @@
 /**
  * Accounting entries (income and expenses), ordered by id.
  * - Super admin (role id 1200): no user id is sent → every entry.
- * - Owner: `proprietaire_id` → their entries.
+ * - Owner: `proprietaire_id` → their entries. Manager: `gestionnaire_id` → the entries of the owners they manage.
  * A variable left out of the request is not applied as a filter.
  */
 export const GET_MOUVEMENT_COMPTABLE_BY_USER_QUERY = `
   query GetMouvementComptableByUser(
     $statut: Int
     $proprietaire_id: Int
+    $gestionnaire_id: Int
     $source_mouvement: String
     $type_mouvement: String
     $contrat_id: Int
@@ -15,6 +16,7 @@ export const GET_MOUVEMENT_COMPTABLE_BY_USER_QUERY = `
     getMouvementsComptablesByKeyWords(
       statut: $statut
       proprietaire_id: $proprietaire_id
+      gestionnaire_id: $gestionnaire_id
       source_mouvement: $source_mouvement
       type_mouvement: $type_mouvement
       contrat_id: $contrat_id
@@ -29,6 +31,10 @@ export const GET_MOUVEMENT_COMPTABLE_BY_USER_QUERY = `
       date_paiement
       created_at
       proprietaire {
+        id
+        name
+      }
+      gestionnaire {
         id
         name
       }

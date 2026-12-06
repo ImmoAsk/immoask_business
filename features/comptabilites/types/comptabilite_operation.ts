@@ -24,6 +24,9 @@ export type ComptabiliteOperation = {
   bien: string;
   /** Management contract whose books carry the operation; empty reference when it cannot be told. */
   management: { reference: string };
+  /** Owner and manager whose books carry the operation, when the backend knows them. */
+  owner?: string;
+  manager?: string;
   /** Tenant or supplier; absent for internal entries. */
   counterparty?: string;
   /** FCFA, always positive; `flow` gives the direction. */

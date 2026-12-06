@@ -33,6 +33,8 @@ function matchesQuery(operation: ComptabiliteOperation, query: string) {
       operation.description,
       operation.bien,
       operation.counterparty ?? "",
+      operation.owner ?? "",
+      operation.manager ?? "",
       COMPTABILITE_CATEGORIES[operation.category].label,
       String(operation.amount),
     ].join(" "),

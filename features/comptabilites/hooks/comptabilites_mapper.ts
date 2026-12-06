@@ -67,6 +67,8 @@ function toOperation(item: MouvementComptableItem, management: string, today: st
     description: descriptionOf(item, category),
     bien: propertyOf(item),
     management: { reference: management },
+    ...(item.proprietaire?.name ? { owner: item.proprietaire.name } : {}),
+    ...(item.gestionnaire?.name ? { manager: item.gestionnaire.name } : {}),
     ...(tenant ? { counterparty: tenant } : {}),
     amount: item.montant,
     status: item.statut === MOUVEMENT_STATUT_REGLE ? "regle" : income ? "en_attente" : "en_cours",
@@ -78,10 +80,19 @@ export function toComptabilitesData(
   agreements: ManagementAgreementItem[],
   today: string,
 ): ComptabilitesData {
-  /** The lease's contract; without a lease, the owner's contract if they have only one. Empty when it cannot be told. */
-  const managementOf = ({ contrat, proprietaire }: MouvementComptableItem) => {
+  /**
+   * The lease's contract; without a lease, the only contract between the entry's owner and manager.
+   * Empty when it cannot be told.
+   */
+  const managementOf = ({ contrat, proprietaire, gestionnaire }: MouvementComptableItem) => {
     if (contrat?.contrat_gestion) return agreementReference(contrat.contrat_gestion);
-    const owned = proprietaire ? agreements.filter((agreement) => agreement.proprietaire?.id === proprietaire.id) : [];
+    const owned = proprietaire
+      ? agreements.filter(
+          (agreement) =>
+            agreement.proprietaire?.id === proprietaire.id &&
+            (!gestionnaire || agreement.gestionnaire?.id === gestionnaire.id),
+        )
+      : [];
     return owned.length === 1 ? agreementReference(owned[0]) : "";
   };
 

@@ -30,6 +30,8 @@ export function voucherTable(operation: ComptabiliteOperation): ExportTable {
       ["Description", operation.description],
       ["Bien concerné", operation.bien],
       ["Locataire / Tiers", operation.counterparty ?? "—"],
+      ["Propriétaire", operation.owner ?? "—"],
+      ["Gestionnaire", operation.manager ?? "—"],
       ["Montant", `${formatAmount(operation.amount)} FCFA`],
       ["Statut", statusStyle(operation.status, operation.flow).label],
     ],

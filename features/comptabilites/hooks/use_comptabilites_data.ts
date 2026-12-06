@@ -23,7 +23,7 @@ async function loadComptabilites(user: ScopedUser): Promise<ComptabilitesData> {
   return toComptabilitesData(mouvements, agreements, todayIso());
 }
 
-/** Accounting entries of the signed-in user (super admin: all; owner: their own). */
+/** Accounting entries of the signed-in user (super admin: all; owner and manager: their own). */
 export function useComptabilitesData(): UseComptabilitesDataResult {
   return useUserResource(loadComptabilites);
 }

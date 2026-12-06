@@ -11,6 +11,8 @@ export type Mouvement_comptable = {
   propriete: Propriete | null;
   statut: number | null;
   proprietaire: User | null;
+  /** Manager whose books carry the entry. */
+  gestionnaire: User | null;
   montant: number;
   contrat: Contrat | null;
   /** Receipt file. */
@@ -46,6 +48,7 @@ export type MouvementComptableItem = Pick<
   "id" | "statut" | "montant" | "description" | "type_mouvement" | "source_mouvement" | "date_paiement" | "created_at"
 > & {
   proprietaire: Pick<User, "id" | "name"> | null;
+  gestionnaire: Pick<User, "id" | "name"> | null;
   contrat:
     | (Pick<Contrat, "id"> & {
         locataire: Pick<User, "id" | "name"> | null;
@@ -61,6 +64,7 @@ export type MouvementComptableItem = Pick<
 export type MouvementsComptablesFilters = {
   statut?: number;
   proprietaire_id?: number;
+  gestionnaire_id?: number;
   source_mouvement?: string;
   type_mouvement?: string;
   contrat_id?: number;
