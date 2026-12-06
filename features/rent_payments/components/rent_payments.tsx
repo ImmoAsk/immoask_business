@@ -10,10 +10,25 @@ import { RentPaymentsFilters, RentPaymentsQuickFilters } from "./rent_payments_f
 import { RentPaymentsKpi } from "./rent_payments_kpi";
 import { RentPaymentsSearch } from "./rent_payments_search";
 import { rentPaymentsExportTable, RentPaymentsTable } from "./rent_payments_table";
+import type { RentPaymentsData } from "../types";
 
 /** Rent payments page: who paid, who still owes, and how much. */
 export function RentPayments() {
-  const { data } = useRentPaymentsData();
+  const { data, isLoading, error } = useRentPaymentsData();
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Paiements de loyer</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {isLoading ? "Chargement des paiements…" : `Paiements indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <RentPaymentsLoaded data={data} />;
+}
+
+function RentPaymentsLoaded({ data }: { data: RentPaymentsData }) {
   const payments = useRentPaymentsInScope(data.payments);
   const kpis = useRentPaymentsKpis(payments, data.asOf);
   const list = useRentPaymentsList(payments, data.asOf);

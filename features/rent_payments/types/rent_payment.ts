@@ -1,5 +1,5 @@
-/** How the rent was (or is expected to be) settled. */
-export type RentPaymentMethod = "mobile_money" | "virement" | "especes" | "cheque";
+/** How the rent was (or is expected to be) settled; "autre" when it was not recorded. */
+export type RentPaymentMethod = "mobile_money" | "virement" | "especes" | "cheque" | "autre";
 
 /** Derived from the amounts and the due date, never stored. */
 export type RentPaymentStatus = "paye" | "partiel" | "a_payer" | "en_retard";

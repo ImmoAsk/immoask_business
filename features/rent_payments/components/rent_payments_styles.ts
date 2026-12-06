@@ -65,6 +65,11 @@ export const paymentMethods: Record<RentPaymentMethod | "attente", { label: stri
     icon: "receipt",
     chip: "bg-brand-900 text-white dark:bg-brand-300 dark:text-brand-950",
   },
+  autre: {
+    label: "Non précisé",
+    icon: "wallet",
+    chip: "bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200",
+  },
   attente: {
     label: "En attente",
     icon: "clock",

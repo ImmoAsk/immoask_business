@@ -10,6 +10,7 @@ const methodOptions: RentPaymentOption<RentPaymentFilters["method"]>[] = [
   { value: "virement", label: "Virement" },
   { value: "especes", label: "Espèces" },
   { value: "cheque", label: "Chèque" },
+  { value: "autre", label: "Non précisé" },
   { value: "attente", label: "Rien reçu (en attente)" },
 ];
 

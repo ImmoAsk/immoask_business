@@ -38,7 +38,7 @@ export function RentPaymentsKpi({ kpis, onShowLate }: RentPaymentsKpiProps) {
           </span>
           <h2 className="flex-1 text-base font-semibold whitespace-nowrap">Total loyers attendus</h2>
           <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold whitespace-nowrap ring-1 ring-white/20">
-            {expected.leases} baux actifs ce mois
+            {expected.leases} loyer{expected.leases > 1 ? "s" : ""} attendu{expected.leases > 1 ? "s" : ""}
           </span>
         </div>
         <p className="relative flex flex-wrap items-baseline gap-x-2">

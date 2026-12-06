@@ -1,4 +1,5 @@
 export { daysLate, paidPercent, paymentStatus, remaining } from "./rent_payments_status";
+export { toRentPayment, toRentPaymentsData } from "./rent_payments_mapper";
 export { useRentPaymentsData } from "./use_rent_payments_data";
 export type { UseRentPaymentsDataResult } from "./use_rent_payments_data";
 export { computeRentPaymentsKpis, useRentPaymentsKpis } from "./use_rent_payments_kpis";
