@@ -10,7 +10,6 @@ const TABS: { value: InventoryTab; label: string }[] = [
   { value: "tous", label: "Tous" },
   { value: "excellent", label: "Excellent" },
   { value: "bon", label: "Bon" },
-  { value: "moyen", label: "Moyen" },
   { value: "endommage", label: "Endommagé" },
 ];
 
@@ -41,7 +40,7 @@ export function useEtatLieuxList(lines: InventoryLine[]) {
   // Tab counts follow the search and filters, so each tab says what clicking it shows.
   const base = lines.filter((line) => {
     const { reference, property, tenant } = line.inventory;
-    const text = normalize(`${reference} ${line.element} ${line.room} ${property} ${tenant} ${KIND_LABELS[line.kind]}`);
+    const text = normalize(`${reference} ${line.element} ${property} ${tenant} ${KIND_LABELS[line.kind]}`);
     return terms.every((term) => text.includes(term)) && matchesFilters(line, filters);
   });
 

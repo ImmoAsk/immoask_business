@@ -1,4 +1,5 @@
 import { agreementReference, assignedProperties } from "@/features/management_agreements/hooks/management_agreements_mapper";
+import { toEtatLieuxData } from "@/features/etat_lieux/hooks/etat_lieux_mapper";
 import { toMaintenancesData } from "@/features/maintenances/hooks/maintenances_mapper";
 import { encaissementReceiptUrl } from "@/lib/api/config";
 import type { DashboardSources } from "@/lib/api/dashboard/dashboard.types";
@@ -171,18 +172,32 @@ export function toDashboardData(
   const maintenances = toMaintenancesData(sources.maintenances, sources.agreements, today).maintenances.filter(
     (maintenance) => inScope(maintenance.management.reference) && maintenance.status !== "resolue",
   );
+  // Inventories of the month; one without a management agreement only shows when no contract is selected.
+  const inventories = toEtatLieuxData(sources.inventaires, today).inventories.filter(
+    (inventory) => inScope(inventory.management) && inventory.date.startsWith(month),
+  );
+  const [latestInventory] = inventories;
   const deposited = running.filter((lease) => depositOf(lease) > 0);
   const closed = month < today.slice(0, 7);
 
   const reminders: DashboardActionReminderData[] = [
-    {
-      id: "etat_lieux",
-      icon: "clipboardCheck",
-      tone: "brand",
-      title: "États des lieux",
-      description: "Bientôt disponible",
-      meta: "Les inventaires ne sont pas encore reliés",
-    },
+    latestInventory
+      ? {
+          id: "etat_lieux",
+          icon: "clipboardCheck",
+          tone: "brand",
+          title: `État des lieux ${latestInventory.type === "entree" ? "d'entrée" : "de sortie"}`,
+          description: `${latestInventory.property.split(" · ")[0]} • ${latestInventory.tenant}`,
+          meta: `${plural(inventories.length, "inventaire")} ce mois`,
+          link: { href: "/app/inventaires", label: "Voir les inventaires" },
+        }
+      : {
+          id: "etat_lieux",
+          icon: "clipboardCheck",
+          tone: "brand",
+          title: "États des lieux",
+          description: `Aucun inventaire en ${monthName(month).toLowerCase()}`,
+        },
     {
       id: "cautions",
       icon: "shield",

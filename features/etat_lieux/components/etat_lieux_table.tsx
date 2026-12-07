@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { focusRing } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/utils/dates";
-import { agoLabel, TYPE_LABELS } from "../hooks/etat_lieux_items";
+import { agoLabel, KIND_LABELS, TYPE_LABELS } from "../hooks/etat_lieux_items";
 import type { UseEtatLieuxSelectionResult } from "../hooks/use_etat_lieux_selection";
 import type { InventoryLine } from "../types";
 import { ConditionBadge, costText, etatLieuxExportTable, KindTile, photosText, TypeBadge } from "./etat_lieux_parts";
@@ -135,7 +135,7 @@ export function EtatLieuxTable({ results, asOf, selectedId, onSelect, selection,
                           {line.element}
                         </button>
                         <span className="mt-1 block truncate text-xs text-zinc-500 dark:text-zinc-400">
-                          {line.room} · <span className="font-semibold text-brand-700 tabular-nums dark:text-brand-100">{line.inventory.reference}</span>
+                          {KIND_LABELS[line.kind]} · <span className="font-semibold text-brand-700 tabular-nums dark:text-brand-100">{line.inventory.reference}</span>
                         </span>
                       </td>
                       <td className="px-3 py-3">

@@ -16,11 +16,12 @@ const inventories: Inventory[] = [
     property: A,
     tenant: "Afi Dossou",
     manager: "Kossi Mensah",
+    management: "",
     items: [
-      { id: "it_01", element: "Canapé 3 places", room: "Salon", kind: "mobilier", condition: "excellent", cost: 185_000, photos: 3 },
-      { id: "it_02", element: "Réfrigérateur double porte", room: "Cuisine", kind: "electromenager", condition: "bon", cost: 240_000, photos: 2 },
-      { id: "it_03", element: "Climatiseur split", room: "Chambre principale", kind: "climatisation", condition: "bon", cost: null, photos: 2 },
-      { id: "it_04", element: "Carrelage", room: "Salon", kind: "murs_sols", condition: "excellent", cost: null, photos: 1 },
+      { id: "it_01", element: "Canapé 3 places", kind: "mobilier", condition: "excellent", cost: 185_000, photos: 3 },
+      { id: "it_02", element: "Réfrigérateur double porte", kind: "electromenager", condition: "bon", cost: 240_000, photos: 2 },
+      { id: "it_03", element: "Climatiseur split", kind: "climatisation", condition: "bon", cost: null, photos: 2 },
+      { id: "it_04", element: "Carrelage", kind: "murs_sols", condition: "excellent", cost: null, photos: 1 },
     ],
   },
   {
@@ -31,10 +32,11 @@ const inventories: Inventory[] = [
     property: V,
     tenant: "Koffi Agbodjan",
     manager: "Ama Tettey",
+    management: "",
     items: [
-      { id: "it_05", element: "Cuisinière à gaz", room: "Cuisine", kind: "electromenager", condition: "moyen", cost: 120_000, photos: 3 },
-      { id: "it_06", element: "Matelas 2 places", room: "Chambre 1", kind: "literie", condition: "bon", cost: 95_000, photos: 2 },
-      { id: "it_07", element: "Porte d'entrée", room: "Entrée", kind: "menuiserie", condition: "excellent", cost: null, photos: 1 },
+      { id: "it_05", element: "Cuisinière à gaz", kind: "electromenager", condition: "bon", cost: 120_000, photos: 3 },
+      { id: "it_06", element: "Matelas 2 places", kind: "literie", condition: "bon", cost: 95_000, photos: 2 },
+      { id: "it_07", element: "Porte d'entrée", kind: "menuiserie", condition: "excellent", cost: null, photos: 1 },
     ],
   },
   {
@@ -45,10 +47,11 @@ const inventories: Inventory[] = [
     property: S,
     tenant: "Yao Kpodar",
     manager: "Kossi Mensah",
+    management: "",
     items: [
-      { id: "it_08", element: "Réfrigérateur double porte", room: "Cuisine", kind: "electromenager", condition: "bon", cost: 240_000, photos: 2 },
-      { id: "it_09", element: "Lit double", room: "Chambre", kind: "literie", condition: "excellent", cost: 150_000, photos: 3 },
-      { id: "it_10", element: "Mur de la chambre", room: "Chambre", kind: "murs_sols", condition: "bon", cost: null, photos: 2 },
+      { id: "it_08", element: "Réfrigérateur double porte", kind: "electromenager", condition: "bon", cost: 240_000, photos: 2 },
+      { id: "it_09", element: "Lit double", kind: "literie", condition: "excellent", cost: 150_000, photos: 3 },
+      { id: "it_10", element: "Mur de la chambre", kind: "murs_sols", condition: "bon", cost: null, photos: 2 },
     ],
   },
   {
@@ -59,10 +62,11 @@ const inventories: Inventory[] = [
     property: S,
     tenant: "Yao Kpodar",
     manager: "Kossi Mensah",
+    management: "",
     items: [
-      { id: "it_11", element: "Réfrigérateur double porte", room: "Cuisine", kind: "electromenager", condition: "endommage", cost: 240_000, photos: 4 },
-      { id: "it_12", element: "Lit double", room: "Chambre", kind: "literie", condition: "moyen", cost: 150_000, photos: 3 },
-      { id: "it_13", element: "Mur de la chambre", room: "Chambre", kind: "murs_sols", condition: "endommage", cost: 60_000, photos: 3 },
+      { id: "it_11", element: "Réfrigérateur double porte", kind: "electromenager", condition: "endommage", cost: 240_000, photos: 4 },
+      { id: "it_12", element: "Lit double", kind: "literie", condition: "bon", cost: 150_000, photos: 3 },
+      { id: "it_13", element: "Mur de la chambre", kind: "murs_sols", condition: "endommage", cost: 60_000, photos: 3 },
     ],
   },
   {
@@ -73,9 +77,10 @@ const inventories: Inventory[] = [
     property: B,
     tenant: "Togo Services SARL",
     manager: "Ama Tettey",
+    management: "",
     items: [
-      { id: "it_14", element: "Climatiseur split", room: "Bureau principal", kind: "climatisation", condition: "bon", cost: 310_000, photos: 2 },
-      { id: "it_15", element: "Fenêtre coulissante", room: "Salle de réunion", kind: "menuiserie", condition: "endommage", cost: 45_000, photos: 3 },
+      { id: "it_14", element: "Climatiseur split", kind: "climatisation", condition: "bon", cost: 310_000, photos: 2 },
+      { id: "it_15", element: "Fenêtre coulissante", kind: "menuiserie", condition: "endommage", cost: 45_000, photos: 3 },
     ],
   },
 ];

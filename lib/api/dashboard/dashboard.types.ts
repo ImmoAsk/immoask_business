@@ -1,4 +1,5 @@
 // Organisation statistics and BI used by the dashboard.
+import type { InventaireItem } from "../inventaires/inventaires.types";
 import type { Organisation } from "../accounts/accounts.types";
 import type { Propriete } from "../properties/properties.types";
 import type { MaintenanceItem } from "../maintenances/maintenances.types";
@@ -47,4 +48,5 @@ export type DashboardSources = {
   encaissements: EncaissementItem[];
   versements: VersementsContratItem[];
   maintenances: MaintenanceItem[];
+  inventaires: InventaireItem[];
 };

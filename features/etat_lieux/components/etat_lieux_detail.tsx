@@ -48,7 +48,7 @@ export function EtatLieuxDetail({ line, lines, asOf, onShowInventory, onAddPhoto
     );
   }
 
-  const current = Math.min(photo, line.photos - 1);
+  const current = Math.max(0, Math.min(photo, line.photos - 1));
   const damaged = line.condition === "endommage";
   const captions = ["Vue d'ensemble", damaged ? "Dommage constaté" : "Détail", "Vue rapprochée", "Angle"];
   const other = counterpart(line, lines);
@@ -64,10 +64,10 @@ export function EtatLieuxDetail({ line, lines, asOf, onShowInventory, onAddPhoto
       <div className="relative">
         <KindTile kind={line.kind} variant={current} className="h-52 w-full" iconClassName="size-22" />
         <span className="absolute bottom-3.5 left-4 rounded-full bg-brand-950/50 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-          {captions[current % captions.length]} · {current + 1}/{line.photos}
+          {line.photos === 0 ? "Aucune photo" : `${captions[current % captions.length]} · ${current + 1}/${line.photos}`}
         </span>
         <TypeBadge type={line.inventory.type} className="absolute top-4 right-4 bg-white! ring-0! dark:bg-zinc-950!" />
-        {damaged && current === 1 ? (
+        {damaged && current === 1 && line.photos > 1 ? (
           <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white">
             <Icon name="alert" className="size-3.5" strokeWidth={2.4} />
             Dommage constaté
@@ -115,7 +115,7 @@ export function EtatLieuxDetail({ line, lines, asOf, onShowInventory, onAddPhoto
             <ConditionBadge condition={line.condition} className="mt-0.5 shrink-0" />
           </div>
           <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">
-            {KIND_LABELS[line.kind]} · {line.room}
+            {KIND_LABELS[line.kind]}
           </p>
         </div>
 

@@ -6,7 +6,6 @@ export const TYPE_LABELS: Record<InventoryType, string> = { entree: "Entrée", s
 export const CONDITION_LABELS: Record<ItemCondition, string> = {
   excellent: "Excellent",
   bon: "Bon",
-  moyen: "Moyen",
   endommage: "Endommagé",
 };
 
@@ -17,10 +16,11 @@ export const KIND_LABELS: Record<ItemKind, string> = {
   literie: "Literie",
   menuiserie: "Menuiserie",
   murs_sols: "Murs et sols",
+  autre: "Autre",
 };
 
 /** Higher is better; used to compare move-in and move-out. */
-const CONDITION_RANK: Record<ItemCondition, number> = { excellent: 3, bon: 2, moyen: 1, endommage: 0 };
+const CONDITION_RANK: Record<ItemCondition, number> = { excellent: 2, bon: 1, endommage: 0 };
 
 /** Every item of every inventory, most recent inventory first. */
 export function inventoryLines(inventories: Inventory[]): InventoryLine[] {

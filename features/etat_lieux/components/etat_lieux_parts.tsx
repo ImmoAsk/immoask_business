@@ -11,7 +11,7 @@ import { conditionStyles, kindIcons, photoVariants, typeStyles } from "./etat_li
 
 export const costText = (cost: number | null) => (cost === null ? "—" : `${formatAmount(cost)} FCFA`);
 
-export const photosText = (count: number) => `${count} photo${count > 1 ? "s" : ""}`;
+export const photosText = (count: number) => (count === 0 ? "Sans photo" : `${count} photo${count > 1 ? "s" : ""}`);
 
 /** Stand-in for an item photo: its kind's icon on a blue tile. */
 export function KindTile({
@@ -61,7 +61,7 @@ export function TypeBadge({ type, className }: { type: InventoryType; className?
 export function etatLieuxExportTable(lines: InventoryLine[]): ExportTable {
   return {
     title: "Inventaires ImmoAsk",
-    header: ["N° inventaire", "Type", "Date", "Propriété", "Locataire", "Gestionnaire", "Élément", "Pièce", "Nature", "État", "Coût (FCFA)", "Photos"],
+    header: ["N° inventaire", "Type", "Date", "Propriété", "Locataire", "Gestionnaire", "Élément", "Nature", "État", "Coût (FCFA)", "Photos"],
     rows: lines.map((line) => [
       line.inventory.reference,
       TYPE_LABELS[line.inventory.type],
@@ -70,7 +70,6 @@ export function etatLieuxExportTable(lines: InventoryLine[]): ExportTable {
       line.inventory.tenant,
       line.inventory.manager,
       line.element,
-      line.room,
       KIND_LABELS[line.kind],
       CONDITION_LABELS[line.condition],
       line.cost ?? "",
@@ -85,8 +84,8 @@ export function inventorySheet(line: InventoryLine, lines: InventoryLine[]): Exp
   const items = lines.filter((other) => other.inventory.reference === reference);
   return {
     title: `Inventaire ${reference} · ${TYPE_LABELS[type]}`,
-    header: ["Élément", "Pièce", "Nature", "État", "Coût (FCFA)", "Photos"],
-    rows: items.map((item) => [item.element, item.room, KIND_LABELS[item.kind], CONDITION_LABELS[item.condition], item.cost ?? "—", item.photos]),
+    header: ["Élément", "Nature", "État", "Coût (FCFA)", "Photos"],
+    rows: items.map((item) => [item.element, KIND_LABELS[item.kind], CONDITION_LABELS[item.condition], item.cost ?? "—", item.photos]),
     footer: `${property} · Locataire : ${tenant} · Gestionnaire : ${manager} · ${formatShortDate(date)}`,
   };
 }

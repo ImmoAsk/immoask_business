@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/ui/icon";
 import type { InventoryType, ItemCondition, ItemKind } from "../types";
 
-// Shared class names: ImmoAsk blue throughout; orange and red only for worn and damaged items.
+// Shared class names: ImmoAsk blue throughout; red only for damaged items.
 
 export const etatLieuxPanel =
   "rounded-3xl border border-zinc-100 bg-white shadow-[0_1px_3px_rgba(16,24,40,0.05)] dark:border-white/10 dark:bg-zinc-950";
@@ -19,12 +19,12 @@ export const kindIcons: Record<ItemKind, IconName> = {
   literie: "bed",
   menuiserie: "door",
   murs_sols: "paintRoller",
+  autre: "clipboard",
 };
 
 export const conditionStyles: Record<ItemCondition, { badge: string; dot: string }> = {
   excellent: { badge: "bg-brand-600 text-white dark:bg-brand-500", dot: "bg-white" },
   bon: { badge: "bg-brand-50 text-brand-700 dark:bg-brand-900/60 dark:text-brand-100", dot: "bg-brand-500 dark:bg-brand-300" },
-  moyen: { badge: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300", dot: "bg-orange-500" },
   endommage: { badge: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300", dot: "bg-red-500" },
 };
 

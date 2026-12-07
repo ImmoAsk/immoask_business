@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPageSkeleton } from "@/components/ui/page_skeleton";
 import { WorkspaceScopeNotice } from "@/features/workspace/components";
 import { useRef, useState } from "react";
 import { inventoryLines } from "../hooks/etat_lieux_items";
@@ -8,7 +9,7 @@ import { useEtatLieuxKpis } from "../hooks/use_etat_lieux_kpis";
 import { useEtatLieuxList } from "../hooks/use_etat_lieux_list";
 import { useEtatLieuxInScope } from "../hooks/use_etat_lieux_scope";
 import { useEtatLieuxSelection } from "../hooks/use_etat_lieux_selection";
-import type { InventoryLine } from "../types";
+import type { EtatLieuxData, InventoryLine } from "../types";
 import { EtatLieuxDetail } from "./etat_lieux_detail";
 import { EtatLieuxFilters } from "./etat_lieux_filters";
 import { EtatLieuxKpi } from "./etat_lieux_kpi";
@@ -16,9 +17,29 @@ import { EtatLieuxTable } from "./etat_lieux_table";
 
 const DETAIL_ID = "etat-lieux-detail";
 
+const DESCRIPTION =
+  "Documentez l'état de chaque élément d'un bien à l'entrée et à la sortie du locataire, photos à l'appui, pour comparer et chiffrer les dégradations.";
+
 /** "Inventaires": move-in and move-out inventories, item by item, with photos. */
 export function EtatLieux() {
-  const { data } = useEtatLieuxData();
+  const { data, isLoading, error } = useEtatLieuxData();
+  if (isLoading) {
+    return <ListPageSkeleton title="Inventaires" description={DESCRIPTION} label="Chargement des inventaires…" detail />;
+  }
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-[1400px]">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Inventaires</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+          {`Inventaires indisponibles${error ? ` : ${error}` : ""}`}
+        </p>
+      </div>
+    );
+  }
+  return <EtatLieuxLoaded data={data} />;
+}
+
+function EtatLieuxLoaded({ data }: { data: EtatLieuxData }) {
   // Every line stays available to compare an exit with its entry, even outside the selected month.
   const lines = inventoryLines(data.inventories);
   const inventories = useEtatLieuxInScope(data.inventories);
@@ -52,10 +73,7 @@ export function EtatLieux() {
     <div className="mx-auto flex max-w-[1400px] flex-col gap-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">Inventaires</h1>
-        <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-          Documentez l&apos;état de chaque élément d&apos;un bien à l&apos;entrée et à la sortie du locataire, photos à l&apos;appui, pour comparer et
-          chiffrer les dégradations.
-        </p>
+        <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">{DESCRIPTION}</p>
         <WorkspaceScopeNotice className="mt-3" />
       </header>
 

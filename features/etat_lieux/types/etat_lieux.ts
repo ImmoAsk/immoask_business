@@ -2,22 +2,20 @@
 export type InventoryType = "entree" | "sortie";
 
 /** Condition of an item, best first. */
-export type ItemCondition = "excellent" | "bon" | "moyen" | "endommage";
+export type ItemCondition = "excellent" | "bon" | "endommage";
 
-export type ItemKind = "mobilier" | "electromenager" | "climatisation" | "literie" | "menuiserie" | "murs_sols";
+export type ItemKind = "mobilier" | "electromenager" | "climatisation" | "literie" | "menuiserie" | "murs_sols" | "autre";
 
 /** One item checked during an inventory. */
 export type InventoryItem = {
   id: string;
   /** "Réfrigérateur double porte" */
   element: string;
-  /** "Cuisine" */
-  room: string;
   kind: ItemKind;
   condition: ItemCondition;
   /** Value of the item, or the repair cost when damaged, FCFA; null when not filled in. */
   cost: number | null;
-  /** Number of photos taken. */
+  /** Number of photos taken (0 when none). */
   photos: number;
 };
 
@@ -32,8 +30,10 @@ export type Inventory = {
   /** "Appartement A4 · Résidence Les Palmiers" */
   property: string;
   tenant: string;
-  /** Agency staff member who carried it out. */
+  /** Manager of the property. */
   manager: string;
+  /** Reference of the property's management agreement; empty when it has none. */
+  management: string;
   items: InventoryItem[];
 };
 
